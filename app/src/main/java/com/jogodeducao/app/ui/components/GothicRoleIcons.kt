@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -42,9 +43,26 @@ fun GothicRoleIcon(
         val thin = Stroke(width = w * 0.05f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val med = Stroke(width = w * 0.07f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-        // Medalhão sutil de fundo estilo emblema de classe
-        drawCircle(tint.copy(alpha = 0.14f), radius = w * 0.46f, center = Offset(w * 0.5f, h * 0.5f))
-        drawCircle(tint.copy(alpha = 0.28f), radius = w * 0.46f, center = Offset(w * 0.5f, h * 0.5f), style = Stroke(w * 0.025f))
+        // Brasão/medalhão gótico com gradiente radial e brilho sutil
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(tint.copy(alpha = 0.32f), Color(0xFF0E1324)),
+                center = Offset(w * 0.5f, h * 0.42f),
+                radius = w * 0.52f
+            ),
+            radius = w * 0.47f,
+            center = Offset(w * 0.5f, h * 0.5f)
+        )
+        drawCircle(
+            brush = Brush.linearGradient(
+                colors = listOf(RichGold.copy(alpha = 0.55f), tint.copy(alpha = 0.35f)),
+                start = Offset(0f, 0f),
+                end = Offset(w, h)
+            ),
+            radius = w * 0.47f,
+            center = Offset(w * 0.5f, h * 0.5f),
+            style = Stroke(w * 0.03f)
+        )
 
         when (roleId) {
             DraculaTheme.dracula.id -> drawDraculaCrest(w, h, tint, thin)
@@ -128,36 +146,56 @@ private fun DrawScope.drawBloodDropCrest(w: Float, h: Float, tint: Color, thin: 
 }
 
 private fun DrawScope.drawCarmillaCrest(w: Float, h: Float, tint: Color, thin: Stroke, med: Stroke) {
-    drawCircle(tint, radius = w * 0.31f, center = Offset(w * 0.50f, h * 0.55f))
-    drawCircle(BoneWhite, radius = w * 0.21f, center = Offset(w * 0.50f, h * 0.55f), style = thin)
-    drawCircle(DeepShadow, radius = w * 0.12f, center = Offset(w * 0.50f, h * 0.55f))
-    drawCircle(RichGold, radius = w * 0.05f, center = Offset(w * 0.50f, h * 0.55f))
+    // Cálice de sangue com coroa dourada
+    val cup = Path().apply {
+        moveTo(w * 0.30f, h * 0.32f)
+        lineTo(w * 0.70f, h * 0.32f)
+        cubicTo(w * 0.68f, h * 0.58f, w * 0.56f, h * 0.64f, w * 0.50f, h * 0.64f)
+        cubicTo(w * 0.44f, h * 0.64f, w * 0.32f, h * 0.58f, w * 0.30f, h * 0.32f)
+        close()
+    }
+    drawPath(cup, color = tint)
+    drawPath(cup, color = RichGold, style = thin)
+    drawLine(RichGold, Offset(w * 0.50f, h * 0.64f), Offset(w * 0.50f, h * 0.82f), strokeWidth = med.width, cap = StrokeCap.Round)
+    drawLine(RichGold, Offset(w * 0.34f, h * 0.82f), Offset(w * 0.66f, h * 0.82f), strokeWidth = med.width, cap = StrokeCap.Round)
     val crown = Path().apply {
-        moveTo(w * 0.32f, h * 0.24f)
-        lineTo(w * 0.40f, h * 0.12f)
-        lineTo(w * 0.50f, h * 0.20f)
-        lineTo(w * 0.60f, h * 0.12f)
-        lineTo(w * 0.68f, h * 0.24f)
+        moveTo(w * 0.34f, h * 0.24f)
+        lineTo(w * 0.41f, h * 0.14f)
+        lineTo(w * 0.50f, h * 0.22f)
+        lineTo(w * 0.59f, h * 0.14f)
+        lineTo(w * 0.66f, h * 0.24f)
     }
     drawPath(crown, color = RichGold, style = med)
 }
 
 private fun DrawScope.drawGargoyleCrest(w: Float, h: Float, tint: Color, thin: Stroke, med: Stroke) {
+    val leftWing = Path().apply {
+        moveTo(w * 0.30f, h * 0.36f)
+        cubicTo(w * 0.14f, h * 0.22f, w * 0.08f, h * 0.36f, w * 0.14f, h * 0.54f)
+        lineTo(w * 0.28f, h * 0.50f)
+        close()
+    }
+    val rightWing = Path().apply {
+        moveTo(w * 0.70f, h * 0.36f)
+        cubicTo(w * 0.86f, h * 0.22f, w * 0.92f, h * 0.36f, w * 0.86f, h * 0.54f)
+        lineTo(w * 0.72f, h * 0.50f)
+        close()
+    }
+    drawPath(leftWing, color = SilverSteel.copy(alpha = 0.85f))
+    drawPath(rightWing, color = SilverSteel.copy(alpha = 0.85f))
     val shield = Path().apply {
-        moveTo(w * 0.22f, h * 0.26f)
-        lineTo(w * 0.50f, h * 0.16f)
-        lineTo(w * 0.78f, h * 0.26f)
-        lineTo(w * 0.74f, h * 0.62f)
-        cubicTo(w * 0.68f, h * 0.78f, w * 0.56f, h * 0.86f, w * 0.50f, h * 0.88f)
-        cubicTo(w * 0.44f, h * 0.86f, w * 0.32f, h * 0.78f, w * 0.26f, h * 0.62f)
+        moveTo(w * 0.28f, h * 0.28f)
+        lineTo(w * 0.50f, h * 0.18f)
+        lineTo(w * 0.72f, h * 0.28f)
+        lineTo(w * 0.68f, h * 0.64f)
+        cubicTo(w * 0.62f, h * 0.78f, w * 0.54f, h * 0.84f, w * 0.50f, h * 0.86f)
+        cubicTo(w * 0.46f, h * 0.84f, w * 0.38f, h * 0.78f, w * 0.32f, h * 0.64f)
         close()
     }
     drawPath(shield, color = tint)
-    drawPath(shield, color = SilverSteel, style = med)
-    drawLine(RichGold, Offset(w * 0.20f, h * 0.28f), Offset(w * 0.10f, h * 0.12f), strokeWidth = w * 0.07f, cap = StrokeCap.Round)
-    drawLine(RichGold, Offset(w * 0.80f, h * 0.28f), Offset(w * 0.90f, h * 0.12f), strokeWidth = w * 0.07f, cap = StrokeCap.Round)
-    drawLine(BoneWhite, Offset(w * 0.50f, h * 0.34f), Offset(w * 0.50f, h * 0.68f), strokeWidth = thin.width, cap = StrokeCap.Round)
-    drawLine(BoneWhite, Offset(w * 0.36f, h * 0.48f), Offset(w * 0.64f, h * 0.48f), strokeWidth = thin.width, cap = StrokeCap.Round)
+    drawPath(shield, color = SilverSteel, style = thin)
+    drawLine(RichGold, Offset(w * 0.50f, h * 0.34f), Offset(w * 0.50f, h * 0.68f), strokeWidth = thin.width, cap = StrokeCap.Round)
+    drawLine(RichGold, Offset(w * 0.38f, h * 0.48f), Offset(w * 0.62f, h * 0.48f), strokeWidth = thin.width, cap = StrokeCap.Round)
 }
 
 private fun DrawScope.drawReaperCrest(w: Float, h: Float, tint: Color, med: Stroke) {
@@ -336,13 +374,33 @@ private fun DrawScope.drawVampireHunterCrest(w: Float, h: Float, tint: Color, me
 }
 
 private fun DrawScope.drawWitchCrest(w: Float, h: Float, tint: Color, thin: Stroke, med: Stroke) {
-    drawArc(tint, 0f, 180f, true, Offset(w * 0.18f, h * 0.38f), Size(w * 0.64f, h * 0.48f))
-    drawArc(SilverSteel, 0f, 180f, true, Offset(w * 0.18f, h * 0.38f), Size(w * 0.64f, h * 0.48f), style = med)
-    drawLine(RichGold, Offset(w * 0.16f, h * 0.48f), Offset(w * 0.84f, h * 0.48f), strokeWidth = med.width, cap = StrokeCap.Round)
-    drawCircle(ToxicGreen, radius = w * 0.07f, center = Offset(w * 0.42f, h * 0.26f))
-    drawCircle(RichGold, radius = w * 0.05f, center = Offset(w * 0.60f, h * 0.18f))
-    drawLine(SilverSteel, Offset(w * 0.32f, h * 0.84f), Offset(w * 0.26f, h * 0.90f), strokeWidth = thin.width, cap = StrokeCap.Round)
-    drawLine(SilverSteel, Offset(w * 0.68f, h * 0.84f), Offset(w * 0.74f, h * 0.90f), strokeWidth = thin.width, cap = StrokeCap.Round)
+    // Chapéu pontudo de bruxa com faixa dourada e brilho arcano
+    val cone = Path().apply {
+        moveTo(w * 0.52f, h * 0.14f)
+        lineTo(w * 0.34f, h * 0.46f)
+        lineTo(w * 0.24f, h * 0.68f)
+        lineTo(w * 0.76f, h * 0.68f)
+        lineTo(w * 0.60f, h * 0.34f)
+        close()
+    }
+    drawPath(cone, color = Color(0xFF7E57C2))
+    drawPath(cone, color = BoneWhite.copy(alpha = 0.45f), style = thin)
+    // Aba do chapéu
+    drawOval(
+        color = Color(0xFF5E35B1),
+        topLeft = Offset(w * 0.12f, h * 0.62f),
+        size = Size(w * 0.76f, h * 0.18f)
+    )
+    drawOval(
+        color = RichGold.copy(alpha = 0.7f),
+        topLeft = Offset(w * 0.12f, h * 0.62f),
+        size = Size(w * 0.76f, h * 0.18f),
+        style = thin
+    )
+    // Faixa dourada + estrela mágica
+    drawLine(RichGold, Offset(w * 0.27f, h * 0.62f), Offset(w * 0.73f, h * 0.62f), strokeWidth = med.width, cap = StrokeCap.Round)
+    drawCircle(ToxicGreen, radius = w * 0.055f, center = Offset(w * 0.24f, h * 0.28f))
+    drawCircle(RichGold, radius = w * 0.045f, center = Offset(w * 0.76f, h * 0.24f))
 }
 
 private fun DrawScope.drawClockCrest(w: Float, h: Float, tint: Color, thin: Stroke, med: Stroke) {
@@ -408,12 +466,11 @@ private fun DrawScope.drawInfiltratorCrest(w: Float, h: Float, tint: Color, thin
 }
 
 private fun DrawScope.drawDetectiveCrest(w: Float, h: Float, tint: Color, thin: Stroke, med: Stroke) {
-    drawCircle(tint.copy(alpha = 0.35f), radius = w * 0.26f, center = Offset(w * 0.42f, h * 0.42f))
-    drawCircle(RichGold, radius = w * 0.26f, center = Offset(w * 0.42f, h * 0.42f), style = med)
-    drawLine(RichGold, Offset(w * 0.60f, h * 0.60f), Offset(w * 0.84f, h * 0.84f), strokeWidth = w * 0.10f, cap = StrokeCap.Round)
-    drawCircle(BoneWhite, radius = w * 0.06f, center = Offset(w * 0.35f, h * 0.42f))
-    drawCircle(tint, radius = w * 0.06f, center = Offset(w * 0.49f, h * 0.42f))
-    drawCircle(BoneWhite, radius = w * 0.06f, center = Offset(w * 0.49f, h * 0.42f), style = thin)
+    // Lupa com lente translúcida e reflexo diagonal
+    drawCircle(MysticCyan.copy(alpha = 0.28f), radius = w * 0.25f, center = Offset(w * 0.42f, h * 0.42f))
+    drawCircle(RichGold, radius = w * 0.25f, center = Offset(w * 0.42f, h * 0.42f), style = med)
+    drawLine(RichGold, Offset(w * 0.60f, h * 0.60f), Offset(w * 0.82f, h * 0.82f), strokeWidth = w * 0.10f, cap = StrokeCap.Round)
+    drawLine(BoneWhite.copy(alpha = 0.85f), Offset(w * 0.30f, h * 0.36f), Offset(w * 0.40f, h * 0.26f), strokeWidth = thin.width, cap = StrokeCap.Round)
 }
 
 private fun DrawScope.drawAvengerCrest(w: Float, h: Float, tint: Color, thin: Stroke, med: Stroke) {
