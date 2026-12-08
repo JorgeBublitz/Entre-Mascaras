@@ -92,6 +92,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.jogodeducao.app.R
 import com.jogodeducao.app.data.local.SavedPlayerEntity
 import com.jogodeducao.app.game.engine.setup.MatchSetupGenerator
@@ -474,6 +475,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .height(50.dp),
                 shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp),
                 border = BorderStroke(1.2.dp, GoldAccent.copy(alpha = 0.55f)),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = ClipIndigoTop.copy(alpha = 0.75f),
@@ -488,7 +490,7 @@ fun HomeScreen(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     softWrap = false,
-                    style = MaterialTheme.typography.labelLarge
+                    fontSize = 12.5.sp
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
