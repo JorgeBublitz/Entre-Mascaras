@@ -3,6 +3,17 @@ package com.jogodeducao.app.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -117,7 +128,16 @@ fun SetupWizardHost(
         }
     }
 
-    when (state.step) {
+    AnimatedContent(
+        targetState = state.step,
+        transitionSpec = {
+            val forward = targetState.ordinal >= initialState.ordinal
+            (slideInHorizontally(tween(260)) { if (forward) it / 4 else -it / 4 } + fadeIn(tween(260))) togetherWith
+                (slideOutHorizontally(tween(200)) { if (forward) -it / 5 else it / 5 } + fadeOut(tween(180)))
+        },
+        label = "setupStep"
+    ) { step ->
+    when (step) {
         SetupStep.HOME -> HomeScreen(
             libraryCount = state.libraryPlayers.size,
             matchCount = state.matchHistory.size,
@@ -179,6 +199,7 @@ fun SetupWizardHost(
             onBackClick = { viewModel.goToStep(SetupStep.ROLES) },
             onStartMatchClick = { onStartMatchClick(state.config) }
         )
+    }
     }
 }
 
@@ -386,15 +407,34 @@ fun HomeScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.home_castle_emblem),
-                contentDescription = "Emblema Castelo do Drácula",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(156.dp)
-                    .clip(CircleShape)
-                    .border(3.dp, GoldAccent.copy(alpha = 0.85f), CircleShape)
+            val homePulse = rememberInfiniteTransition(label = "homePulse")
+            val auraScale by homePulse.animateFloat(
+                initialValue = 0.96f,
+                targetValue = 1.07f,
+                animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse),
+                label = "auraScale"
             )
+            Box(contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .size((176 * auraScale).dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(CrimsonAccent.copy(alpha = 0.34f), Color.Transparent)
+                            )
+                        )
+                )
+                Image(
+                    painter = painterResource(id = R.drawable.home_castle_emblem),
+                    contentDescription = "Emblema Castelo do Drácula",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(156.dp)
+                        .clip(CircleShape)
+                        .border(2.5.dp, GoldAccent.copy(alpha = 0.85f), CircleShape)
+                )
+            }
             Spacer(modifier = Modifier.height(22.dp))
             Text(
                 text = "Noite Carmesim",

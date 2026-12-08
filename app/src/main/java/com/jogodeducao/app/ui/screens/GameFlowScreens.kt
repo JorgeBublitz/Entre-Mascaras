@@ -432,6 +432,13 @@ fun RoleRevealScreen(
         animationSpec = tween(320),
         label = "revealIconScale"
     )
+    val medallionPulse = rememberInfiniteTransition(label = "medallionPulse")
+    val glowAlpha by medallionPulse.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 0.90f,
+        animationSpec = infiniteRepeatable(tween(1500), RepeatMode.Reverse),
+        label = "glowAlpha"
+    )
     val isLastPlayer = state.nightQueueIndex >= state.nightQueuePlayerIds.lastIndex
 
     Scaffold(
@@ -504,8 +511,8 @@ fun RoleRevealScreen(
                     .size(124.dp)
                     .scale(iconScale),
                 shape = CircleShape,
-                color = factionAccent.copy(alpha = 0.16f),
-                border = BorderStroke(2.dp, factionAccent.copy(alpha = 0.72f))
+                color = factionAccent.copy(alpha = 0.18f),
+                border = BorderStroke(2.dp, factionAccent.copy(alpha = glowAlpha))
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     com.jogodeducao.app.ui.components.GothicRoleIcon(

@@ -10,6 +10,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -86,7 +88,10 @@ class MainActivity : ComponentActivity() {
 
                 AnimatedContent(
                     targetState = matchState.phase,
-                    transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(180)) },
+                    transitionSpec = {
+                        (fadeIn(tween(320)) + scaleIn(initialScale = 0.96f, animationSpec = tween(320))) togetherWith
+                            (fadeOut(tween(200)) + scaleOut(targetScale = 1.02f, animationSpec = tween(200)))
+                    },
                     label = "phase"
                 ) { phase ->
                 when (phase) {
