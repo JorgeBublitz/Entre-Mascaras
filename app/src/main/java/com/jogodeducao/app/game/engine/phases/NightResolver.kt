@@ -746,7 +746,11 @@ object NightResolver {
                 )
             )
         } else {
-            val names = killedPlayers.joinToString(", ") { it.name }
+            val names = if (killedPlayers.size == 1) {
+                killedPlayers.first().name
+            } else {
+                "${killedPlayers.dropLast(1).joinToString(", ") { it.name }} e ${killedPlayers.last().name}"
+            }
             chronicles.add(
                 0,
                 ChronicleEntry(

@@ -1536,8 +1536,20 @@ fun ChroniclesScreen(
                         isFireDeath -> Triple("🔥 INCINERADO PELO FOGO", Color(0xFFFF6D00), Icons.Rounded.Whatshot)
                         cause.contains("Sentença da Morte", ignoreCase = true) -> Triple("💀 SENTENÇA DA MORTE", CrimsonAccent, Icons.Rounded.Dangerous)
                         cause.contains("Vampiro", ignoreCase = true) -> Triple("🩸 ATAQUE VAMPÍRICO", CrimsonAccent, Icons.Rounded.Dangerous)
+                        cause.contains("Estaca", ignoreCase = true) || cause.contains("Caçador de Vampiros", ignoreCase = true) ->
+                            Triple("🪵 ESTACA DO CAÇADOR", GoldAccent, Icons.Rounded.Dangerous)
+                        cause.contains("Relíquias", ignoreCase = true) ->
+                            Triple("⚔️ JULGAMENTO DA RELÍQUIA", GoldAccent, Icons.Rounded.Gavel)
+                        cause.contains("Poção da Morte", ignoreCase = true) ->
+                            Triple("🧪 POÇÃO DA MORTE", Color(0xFF4CAF50), Icons.Rounded.Dangerous)
+                        cause.contains("Espelho", ignoreCase = true) ->
+                            Triple("🪞 ESPELHO DO ILUSIONISTA", Color(0xFF29B6F6), Icons.Rounded.Dangerous)
+                        cause.contains("Sacrifício", ignoreCase = true) ->
+                            Triple("🛡️ SACRIFÍCIO DO ESCUDEIRO", Color(0xFF29B6F6), Icons.Rounded.Dangerous)
+                        cause.contains("Vingança", ignoreCase = true) ->
+                            Triple("⚖️ VINGANÇA DO VINGADOR", GoldAccent, Icons.Rounded.Gavel)
                         cause.contains("Assassino", ignoreCase = true) || cause.contains("Carrasco", ignoreCase = true) || cause.contains("Veneno", ignoreCase = true) ->
-                            Triple("⚔️ GOLPE LETAL", Color(0xFFAB47BC), Icons.Rounded.Dangerous)
+                            Triple("⚔️ GOLPE DOS ASSASSINOS", Color(0xFFAB47BC), Icons.Rounded.Dangerous)
                         else -> Triple("⚡ ELIMINADO À NOITE", GoldAccent, Icons.Rounded.Dangerous)
                     }
                     Card(
