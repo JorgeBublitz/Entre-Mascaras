@@ -437,7 +437,7 @@ fun HomeScreen(
             }
             Spacer(modifier = Modifier.height(22.dp))
             Text(
-                text = "Noite Carmesim",
+                text = "Círculo das Sombras",
                 style = MaterialTheme.typography.headlineLarge,
                 color = GoldAccent,
                 fontWeight = FontWeight.ExtraBold,
@@ -485,7 +485,10 @@ fun HomeScreen(
                 Text(
                     text = "BIBLIOTECA DE JOGADORES ($libraryCount)",
                     color = Color.White,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
