@@ -172,21 +172,18 @@ object NightResolver {
                 visitor.role.faction != Faction.VAMPIROS &&
                 visitor.role.faction != Faction.ASSASSINOS
             when {
-                targetedByVampire -> {
-                    pendingKills[hostId] = "Vampiros (Convidou à casa)"
-                    if (visitorIsInnocent) {
-                        pendingKills.putIfAbsent(visitor!!.id, "Vampiros (Visitante na casa aberta)")
-                    }
+                targetedByVampire && visitorIsInnocent -> {
+                    // Morador abriu a porta para um inocente na noite do ataque: só a visita morre, gerando dúvida!
+                    hostSafePlayerId = hostId
+                    pendingKills.putIfAbsent(visitor!!.id, "Vampiros (Visitou casa atacada)")
                 }
-                targetedByAssassin -> {
-                    pendingKills[hostId] = "Assassinos (Convidou à casa)"
-                    if (visitorIsInnocent) {
-                        pendingKills.putIfAbsent(visitor!!.id, "Assassinos (Visitante na casa aberta)")
-                    }
+                targetedByAssassin && visitorIsInnocent -> {
+                    hostSafePlayerId = hostId
+                    pendingKills.putIfAbsent(visitor!!.id, "Assassinos (Visitante em casa atacada)")
                 }
-                visitor?.role?.faction == Faction.VAMPIROS ->
+                targetedByVampire || visitor?.role?.faction == Faction.VAMPIROS ->
                     pendingKills[hostId] = "Vampiros (Convidou à casa)"
-                visitor?.role?.faction == Faction.ASSASSINOS ->
+                targetedByAssassin || visitor?.role?.faction == Faction.ASSASSINOS ->
                     pendingKills[hostId] = "Assassinos (Convidou à casa)"
                 else -> hostSafePlayerId = hostId
             }
@@ -344,12 +341,16 @@ object NightResolver {
             }
             val totalVampires = mutablePlayers.values.count { it.role.faction == Faction.VAMPIROS }
 
-            // Decisão por maioria simples (em empate, prioriza voto do Drácula ou primeiro voto)
-            val topTargetId = vampireVotes
-                .groupingBy { it.targetId }
-                .eachCount()
-                .maxByOrNull { it.value }?.key
-                ?: draculaVote?.targetId
+            // Decisão por maioria simples (em empate, prioriza o voto do Drácula; sem Drácula no empate, sorteia)
+            val voteCounts = vampireVotes.groupingBy { it.targetId }.eachCount()
+            val maxVoteCount = voteCounts.values.maxOrNull() ?: 0
+            val tiedTargets = voteCounts.filterValues { it == maxVoteCount }.keys
+            val topTargetId = when {
+                tiedTargets.size == 1 -> tiedTargets.first()
+                draculaVote != null && draculaVote.targetId in tiedTargets -> draculaVote.targetId
+                tiedTargets.isNotEmpty() -> tiedTargets.random(random)
+                else -> null
+            }
 
             val wantsConvert = draculaVote?.convertInsteadOfKill == true
 
