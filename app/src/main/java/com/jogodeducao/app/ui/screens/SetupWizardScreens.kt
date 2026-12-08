@@ -22,6 +22,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +57,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -173,6 +176,8 @@ fun SetupWizardHost(
             onAddPlayer = viewModel::addPlayer,
             onAddFromLibrary = viewModel::addPlayerFromLibrary,
             onAddAllFromLibrary = viewModel::addAllFromLibrary,
+            onShufflePlayers = viewModel::shufflePlayers,
+            onClearPlayers = viewModel::clearSelectedPlayers,
             onUpdatePhoto = viewModel::updatePlayerPhoto,
             onMovePlayer = viewModel::movePlayer,
             onRemovePlayer = viewModel::removePlayer,
@@ -699,7 +704,7 @@ fun PlayerLibraryScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PlayersSetupScreen(
     players: List<String>,
@@ -709,6 +714,8 @@ fun PlayersSetupScreen(
     onAddPlayer: (String, String?, Boolean) -> Boolean,
     onAddFromLibrary: (SavedPlayerEntity) -> Unit,
     onAddAllFromLibrary: () -> Unit,
+    onShufflePlayers: () -> Unit,
+    onClearPlayers: () -> Unit,
     onUpdatePhoto: (String, String?) -> Unit,
     onMovePlayer: (Int, Int) -> Unit,
     onRemovePlayer: (String) -> Unit,
@@ -751,6 +758,18 @@ fun PlayersSetupScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Voltar", tint = Color.White)
                     }
                 },
+                actions = {
+                    TextButton(onClick = {
+                        draftName = ""
+                        draftPhotoUri = null
+                        saveToLibrary = true
+                        showAddDialog = true
+                    }) {
+                        Icon(Icons.Rounded.PersonAdd, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Novo", color = GoldAccent, fontWeight = FontWeight.Bold)
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = ClipIndigoTop)
             )
         },
@@ -777,134 +796,58 @@ fun PlayersSetupScreen(
             }
         }
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp)
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = "A ordem abaixo define o Mestre (1º) e a sequência que o celular passa. Toque na foto para alterar.",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextMuted
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-
-            if (players.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
+            if (availableFromLibrary.isNotEmpty()) {
+                item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = ClipIndigoTop),
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.25f))
+                        colors = CardDefaults.cardColors(containerColor = ClipIndigoTop.copy(alpha = 0.75f)),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f))
                     ) {
                         Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Group,
-                                contentDescription = null,
-                                tint = GoldAccent,
-                                modifier = Modifier.size(40.dp)
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = "Nenhum jogador na roda ainda",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "Toque nos nomes da biblioteca abaixo ou adicione um novo participante (mínimo 5).",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    itemsIndexed(players, key = { _, name -> name }) { index, name ->
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = ClipIndigoTop),
-                            border = BorderStroke(1.dp, if (index == 0) GoldAccent.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.08f))
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp)
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "${index + 1}º",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (index == 0) GoldAccent else TextMuted,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.width(28.dp)
+                                    text = "DA BIBLIOTECA (${availableFromLibrary.size})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = GoldAccent,
+                                    fontWeight = FontWeight.Bold
                                 )
-                                PlayerAvatar(
-                                    name = name,
-                                    index = index,
-                                    photoUri = playerPhotos[name],
-                                    size = 42.dp,
-                                    showNameLabel = false,
-                                    onClick = {
-                                        photoTargetPlayer = name
-                                        existingPlayerPhotoPicker.launch("image/*")
-                                    }
-                                )
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 8.dp)
+                                TextButton(
+                                    onClick = onAddAllFromLibrary,
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        text = "Adicionar todos (${availableFromLibrary.size})",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = GoldAccent,
+                                        fontWeight = FontWeight.Bold
                                     )
-                                    if (index == 0) {
-                                        Text(
-                                            text = "♛ Mestre da partida",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = GoldAccent,
-                                            maxLines = 1
-                                        )
-                                    }
                                 }
-                                IconButton(
-                                    enabled = index > 0,
-                                    onClick = { onMovePlayer(index, -1) },
-                                    modifier = Modifier.size(34.dp)
-                                ) {
-                                    Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Subir", tint = if (index > 0) Color.White else TextMuted.copy(alpha = 0.3f), modifier = Modifier.size(20.dp))
-                                }
-                                IconButton(
-                                    enabled = index < players.lastIndex,
-                                    onClick = { onMovePlayer(index, 1) },
-                                    modifier = Modifier.size(34.dp)
-                                ) {
-                                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Descer", tint = if (index < players.lastIndex) Color.White else TextMuted.copy(alpha = 0.3f), modifier = Modifier.size(20.dp))
-                                }
-                                IconButton(
-                                    onClick = { onRemovePlayer(name) },
-                                    modifier = Modifier.size(34.dp)
-                                ) {
-                                    Icon(Icons.Rounded.Delete, contentDescription = "Remover", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                availableFromLibrary.forEach { saved ->
+                                    FilterChip(
+                                        selected = false,
+                                        onClick = { onAddFromLibrary(saved) },
+                                        label = { Text("+ ${saved.name}", color = Color.White) }
+                                    )
                                 }
                             }
                         }
@@ -912,60 +855,141 @@ fun PlayersSetupScreen(
                 }
             }
 
-            if (availableFromLibrary.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(6.dp))
+            item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Da Biblioteca:",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White,
+                        text = "NA RODA (${players.size})",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = GoldAccent,
                         fontWeight = FontWeight.Bold
                     )
-                    TextButton(onClick = onAddAllFromLibrary) {
-                        Text(
-                            text = "Adicionar todos (${availableFromLibrary.size})",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = GoldAccent,
-                            fontWeight = FontWeight.Bold
-                        )
+                    if (players.isNotEmpty()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(
+                                onClick = onShufflePlayers,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Sortear", style = MaterialTheme.typography.labelMedium, color = GoldAccent)
+                            }
+                            TextButton(
+                                onClick = onClearPlayers,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text("Limpar", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                            }
+                        }
                     }
                 }
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(bottom = 6.dp)
-                ) {
-                    items(availableFromLibrary, key = { it.id }) { saved ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { onAddFromLibrary(saved) },
-                            label = { Text("+ ${saved.name}", color = Color.White) }
-                        )
-                    }
+                if (players.isNotEmpty()) {
+                    Text(
+                        text = "O 1º é o Mestre. Toque na foto para alterar ou nas setas para reordenar.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
+                    )
                 }
             }
 
-            OutlinedButton(
-                onClick = {
-                    draftName = ""
-                    draftPhotoUri = null
-                    saveToLibrary = true
-                    showAddDialog = true
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 10.dp)
-                    .height(48.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.2.dp, GoldAccent.copy(alpha = 0.65f)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = ClipIndigoTop)
-            ) {
-                Icon(Icons.Rounded.PersonAdd, contentDescription = null, tint = GoldAccent)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("ADICIONAR JOGADOR", color = Color.White, fontWeight = FontWeight.Bold)
+            if (players.isEmpty()) {
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = ClipIndigoTop.copy(alpha = 0.45f)),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+                    ) {
+                        Text(
+                            text = "Toque nos nomes da biblioteca acima ou em '+ Novo' no topo para montar a roda (mínimo 5).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp)
+                        )
+                    }
+                }
+            } else {
+                itemsIndexed(players, key = { _, name -> name }) { index, name ->
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = ClipIndigoTop),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, if (index == 0) GoldAccent.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.08f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "${index + 1}º",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (index == 0) GoldAccent else TextMuted,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.width(26.dp)
+                            )
+                            PlayerAvatar(
+                                name = name,
+                                index = index,
+                                photoUri = playerPhotos[name],
+                                size = 36.dp,
+                                showNameLabel = false,
+                                onClick = {
+                                    photoTargetPlayer = name
+                                    existingPlayerPhotoPicker.launch("image/*")
+                                }
+                            )
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 8.dp)
+                            ) {
+                                Text(
+                                    text = name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (index == 0) {
+                                    Text(
+                                        text = "♛ Mestre da partida",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = GoldAccent,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                            IconButton(
+                                enabled = index > 0,
+                                onClick = { onMovePlayer(index, -1) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Subir", tint = if (index > 0) Color.White else TextMuted.copy(alpha = 0.25f), modifier = Modifier.size(18.dp))
+                            }
+                            IconButton(
+                                enabled = index < players.lastIndex,
+                                onClick = { onMovePlayer(index, 1) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Descer", tint = if (index < players.lastIndex) Color.White else TextMuted.copy(alpha = 0.25f), modifier = Modifier.size(18.dp))
+                            }
+                            IconButton(
+                                onClick = { onRemovePlayer(name) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Rounded.Delete, contentDescription = "Remover", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(17.dp))
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -137,6 +137,20 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun shufflePlayers() {
+        _uiState.update { state ->
+            val current = state.config.playerNames
+            if (current.size <= 1) return@update state
+            state.copy(config = state.config.copy(playerNames = current.shuffled()))
+        }
+    }
+
+    fun clearSelectedPlayers() {
+        _uiState.update { state ->
+            state.copy(config = state.config.copy(playerNames = emptyList()))
+        }
+    }
+
     fun addToLibraryOnly(rawName: String, photoUri: String? = null): Boolean {
         val trimmed = rawName.trim()
         if (trimmed.isEmpty()) {
