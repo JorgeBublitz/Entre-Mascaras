@@ -160,7 +160,8 @@ class MatchViewModel : ViewModel() {
                     }.ifEmpty {
                         allVilaSpecials.filter { it.id !in assignedRoleIds }
                     }
-                    outOfPlayPool.shuffled(random).take(3).map { bluffRole ->
+                    val bluffCount = random.nextInt(0, 4) // 0 a 3 blefes aleatórios (pode vir sem ajuda)
+                    outOfPlayPool.shuffled(random).take(bluffCount).map { bluffRole ->
                         val useFakeSummary = random.nextBoolean()
                         val fakePool = allVilaSpecials.filter { it.id != bluffRole.id }
                         val shown = if (useFakeSummary && fakePool.isNotEmpty()) {

@@ -615,7 +615,7 @@ fun RoleRevealScreen(
                 }
             }
 
-            if (role.id == DraculaTheme.dracula.id && state.draculaBluffs.isNotEmpty()) {
+            if (role.id == DraculaTheme.dracula.id) {
                 Spacer(modifier = Modifier.height(14.dp))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -637,26 +637,36 @@ fun RoleRevealScreen(
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center
                         )
-                        Text(
-                            text = "Classes da Vila ausentes na partida (cuidado: alguma descrição pode ser falsa!):",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF94A3B8),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        state.draculaBluffs.forEach { bluff ->
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = "• ${bluff.roleName}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = bluff.shownSummary,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFCBD5E1)
-                                )
+                        if (state.draculaBluffs.isEmpty()) {
+                            Text(
+                                text = "Sem ajuda de blefe nesta partida — confie apenas na sua lábia!",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color(0xFFCBD5E1),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Text(
+                                text = "Classes da Vila ausentes na partida (cuidado: alguma descrição pode ser falsa!):",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF94A3B8),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            state.draculaBluffs.forEach { bluff ->
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = "• ${bluff.roleName}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = bluff.shownSummary,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color(0xFFCBD5E1)
+                                    )
+                                }
                             }
                         }
                     }

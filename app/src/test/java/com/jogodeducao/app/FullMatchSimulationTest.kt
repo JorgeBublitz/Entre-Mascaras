@@ -81,9 +81,9 @@ class FullMatchSimulationTest {
         )
 
         assertNull(vm.startMatch(config, random = Random(42)))
-        // Blefes do Drácula: 2-3 classes da Vila que não estão em jogo
+        // Blefes do Drácula: 0 a 3 classes da Vila que não estão em jogo
         val inPlayNames = vm.uiState.value.players.map { it.role.name }.toSet()
-        assertEquals(3, vm.uiState.value.draculaBluffs.size)
+        assertTrue(vm.uiState.value.draculaBluffs.size in 0..3)
         assertTrue(vm.uiState.value.draculaBluffs.all { it.roleName !in inPlayNames })
         // Tela 1 & 2: MASTER_INTRO -> ROLE_REVEAL (cada jogador vê sua função)
         verifyAndRunRoleReveal(vm, expectedCount = 6)
