@@ -321,7 +321,7 @@ object NightResolver {
                 .maxByOrNull { it.value }?.key
                 ?: draculaVote?.targetId
 
-            val wantsConvert = draculaVote?.convertInsteadOfKill == true && totalVampires < DraculaTheme.MAX_VAMPIRES
+            val wantsConvert = draculaVote?.convertInsteadOfKill == true
 
             if (topTargetId != null) {
                 if (topTargetId == alchemistProtectedId || topTargetId == hostSafePlayerId) {

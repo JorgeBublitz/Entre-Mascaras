@@ -11,7 +11,6 @@ data class MatchConfig(
     val manualRoleCounts: Map<String, Int> = emptyMap(),
     val revealRoleOnDeath: Boolean = true,
     val noFirstNightDeaths: Boolean = false,
-    val draculaCanConvert: Boolean = true,
     val allowSkipVote: Boolean = true,
     val hideVoteCounts: Boolean = false,
     val discussionSeconds: Int = 90,

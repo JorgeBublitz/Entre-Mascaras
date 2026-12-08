@@ -256,10 +256,6 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(config = it.config.copy(noFirstNightDeaths = enabled)) }
     }
 
-    fun setDraculaCanConvert(canConvert: Boolean) {
-        _uiState.update { it.copy(config = it.config.copy(draculaCanConvert = canConvert)) }
-    }
-
     fun setSoundEnabled(enabled: Boolean) {
         _uiState.update { it.copy(config = it.config.copy(soundEnabled = enabled)) }
     }

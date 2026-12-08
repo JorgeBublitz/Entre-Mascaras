@@ -696,8 +696,7 @@ private fun NightActionScreen(
 
     val canDraculaConvert = role.id == DraculaTheme.dracula.id &&
         state.draculaConversionsLeft > 0 &&
-        state.currentMoonOmen != MoonOmen.ECLIPSE_DE_SANGUE &&
-        state.players.count { it.role.faction == Faction.VAMPIROS } < DraculaTheme.MAX_VAMPIRES
+        state.currentMoonOmen != MoonOmen.ECLIPSE_DE_SANGUE
 
     val isMimicRestNight = role.id == DraculaTheme.vultoDasMascaras.id && (state.round % 2 != 0)
     val isCarmillaBlocked = player.actionBlockedThisNight

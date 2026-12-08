@@ -198,7 +198,6 @@ fun SetupWizardHost(
             config = state.config,
             onRevealOnDeathChanged = viewModel::setRevealRoleOnDeath,
             onNoFirstNightDeathsChanged = viewModel::setNoFirstNightDeaths,
-            onDraculaConvertChanged = viewModel::setDraculaCanConvert,
             onSoundEnabledChanged = viewModel::setSoundEnabled,
             onGhostVoteChanged = viewModel::setGhostVoteEnabled,
             onAllowSkipVoteChanged = viewModel::setAllowSkipVote,
@@ -1282,7 +1281,6 @@ fun MatchSettingsScreen(
     config: MatchConfig,
     onRevealOnDeathChanged: (Boolean) -> Unit,
     onNoFirstNightDeathsChanged: (Boolean) -> Unit,
-    onDraculaConvertChanged: (Boolean) -> Unit,
     onSoundEnabledChanged: (Boolean) -> Unit,
     onGhostVoteChanged: (Boolean) -> Unit,
     onAllowSkipVoteChanged: (Boolean) -> Unit,
@@ -1352,8 +1350,6 @@ fun MatchSettingsScreen(
                         SettingToggleRow("Revelar a função dos jogadores ao morrer", config.revealRoleOnDeath, onRevealOnDeathChanged)
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = 0.10f))
                         SettingToggleRow("Sem mortes na primeira noite (todos jogam o 1º dia)", config.noFirstNightDeaths, onNoFirstNightDeathsChanged)
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = 0.10f))
-                        SettingToggleRow("Drácula pode converter um alvo (1x)", config.draculaCanConvert, onDraculaConvertChanged)
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = 0.10f))
                         SettingToggleRow("Efeitos sonoros góticos", config.soundEnabled, onSoundEnabledChanged)
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = 0.10f))

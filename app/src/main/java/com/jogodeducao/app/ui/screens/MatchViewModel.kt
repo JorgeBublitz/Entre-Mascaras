@@ -139,13 +139,7 @@ class MatchViewModel : ViewModel() {
                         player
                     }
                 }
-                val conversions = if (config.draculaCanConvert) {
-                    val visibleVampires = playerStates.count {
-                        it.role.faction == Faction.VAMPIROS || it.mimicDisguiseFaction == Faction.VAMPIROS
-                    }
-                    val maxPossible = (DraculaTheme.MAX_VAMPIRES - visibleVampires).coerceAtLeast(0)
-                    minOf(random.nextInt(0, 3), maxPossible) // 0, 1 ou 2 conversões aleatórias
-                } else 0
+                val conversions = random.nextInt(0, 2) // 0 ou 1 conversão aleatória por partida, independente de já haver 2+ vampiros
 
                 _uiState.value = MatchUiState(
                     phase = MatchPhase.MASTER_INTRO,
