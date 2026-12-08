@@ -145,12 +145,21 @@ class NightAndVictoryEngineTest {
         )
         assertFalse(resDead.updatedPlayers.first { it.id == 1 }.isAlive)
 
-        // Aceitou Camponesa (2) enquanto Ceifador (3) atacou Bruno (1) -> fica seguro!
+        // Recusou quando Ceifador (3) atacou Bruno (1) -> porta fechada bloqueia o Ceifador!
+        val resRefused = NightResolver.resolve(
+            list,
+            listOf(
+                NightAction.HostDoorDecision(actorId = 1, visitorId = 3, accepted = false),
+                NightAction.AssassinAttack(actorId = 3, targetId = 1)
+            )
+        )
+        assertTrue(resRefused.updatedPlayers.first { it.id == 1 }.isAlive)
+
+        // Aceitou Camponesa (2) sem Vampiro/Assassino atacando -> fica seguro dentro da casa
         val resSafe = NightResolver.resolve(
             list,
             listOf(
-                NightAction.HostDoorDecision(actorId = 1, visitorId = 2, accepted = true),
-                NightAction.AssassinAttack(actorId = 3, targetId = 1)
+                NightAction.HostDoorDecision(actorId = 1, visitorId = 2, accepted = true)
             )
         )
         assertTrue(resSafe.updatedPlayers.first { it.id == 1 }.isAlive)

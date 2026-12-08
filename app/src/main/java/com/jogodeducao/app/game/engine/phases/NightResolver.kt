@@ -156,11 +156,23 @@ object NightResolver {
         var illusionTriggered = false
 
         if (hostDecision != null && hostDecision.accepted) {
+            val hostId = hostDecision.actorId
+            val targetedByVampire = actions.filterIsInstance<NightAction.VampireVote>()
+                .any { it.actorId !in blockedActors && it.targetId == hostId }
+            val targetedByAssassin = actions.any { act ->
+                when (act) {
+                    is NightAction.AssassinAttack -> act.actorId !in blockedActors && act.targetId == hostId
+                    is NightAction.PlaguePoison -> act.actorId !in blockedActors && act.targetId == hostId
+                    else -> false
+                }
+            }
             val visitor = mutablePlayers[hostDecision.visitorId]
-            when (visitor?.role?.faction) {
-                Faction.VAMPIROS -> pendingKills[hostDecision.actorId] = "Vampiros (Convidou à casa)"
-                Faction.ASSASSINOS -> pendingKills[hostDecision.actorId] = "Assassinos (Convidou à casa)"
-                else -> hostSafePlayerId = hostDecision.actorId
+            when {
+                targetedByVampire || visitor?.role?.faction == Faction.VAMPIROS ->
+                    pendingKills[hostId] = "Vampiros (Convidou à casa)"
+                targetedByAssassin || visitor?.role?.faction == Faction.ASSASSINOS ->
+                    pendingKills[hostId] = "Assassinos (Convidou à casa)"
+                else -> hostSafePlayerId = hostId
             }
         }
 

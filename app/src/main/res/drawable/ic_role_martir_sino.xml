@@ -4,22 +4,27 @@
     android:height="48dp"
     android:viewportWidth="36"
     android:viewportHeight="36">
-    <!-- Dedos -->
+    <!-- Dedos (tom pêssego quente para contrastar com as unhas e o pincel) -->
     <path
-        android:fillColor="#FFF1F5F9"
+        android:fillColor="#FFFFCC80"
         android:pathData="M27 36v-4s0-4 4-4 4 4 4 4v4h-8zm-9 0v-9s0-4 4-4 4 4 4 4v9h-8zm-9 0V24s0-4 4-4 4 4 4 4v12H9zm-9 0v-9s0-4 4-4 4 4 4 4v9H0z" />
-    <!-- Unhas pintadas com esmalte vermelho e gota de esmalte -->
+    <!-- Unhas longas pintadas de vermelho vivo -->
     <path
-        android:fillColor="#FFE53935"
+        android:fillColor="#FFD50000"
         android:pathData="M16 24c0-1.657 0-8-3-8s-3 6.343-3 8 1.343 3 3 3 3-1.343 3-3zm-9 3c0-1.657 0-8-3-8s-3 6.343-3 8 1.343 3 3 3 3-1.343 3-3zm18 0c0-1.657 0-8-3-8s-3 6.343-3 8 1.344 3 3 3c1.657 0 3-1.343 3-3zm9 5c0-1.657 0-8-3-8s-3 6.343-3 8 1.344 3 3 3c1.657 0 3-1.343 3-3z" />
+    <!-- Brilho sutil nas unhas -->
     <path
-        android:fillColor="#FFE53935"
-        android:pathData="M13 16v4h2s2 0 6-4l-2-2s-2 2-6 2z" />
-    <!-- Pincel do esmalte -->
+        android:fillColor="#99FFFFFF"
+        android:pathData="M12.2 19.5c0-.9.4-1.8.8-1.8s.5.9.5 1.8v2.2h-1.3v-2.2zm-9 3c0-.9.4-1.8.8-1.8s.5.9.5 1.8v2.2H3.2v-2.2zm18 0c0-.9.4-1.8.8-1.8s.5.9.5 1.8v2.2h-1.3v-2.2zm9 5c0-.9.4-1.8.8-1.8s.5.9.5 1.8v2.2h-1.3v-2.2z" />
+    <!-- Ponta do pincel com esmalte vermelho (separada das unhas) -->
     <path
-        android:fillColor="#FFCBD5E1"
-        android:pathData="M19 14l8-8 2 2-8 8z" />
+        android:fillColor="#FFFF5252"
+        android:pathData="M15 13l3-3 2 2-3 3c-1.2 1-2.5.8-2.5.8s-.2-1.6.5-2.8z" />
+    <!-- Haste metálica e tampa dourada do pincel -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M27 6s-2-2 0-4l2-2h7v5l-3 3c-2 2-4 0-4 0l-2-2z" />
+        android:fillColor="#FFE2E8F0"
+        android:pathData="M18.5 10.5l7-7 2 2-7 7z" />
+    <path
+        android:fillColor="#FFFFD54F"
+        android:pathData="M25.5 3.5l3.5-3.5h7v4.5l-4.5 4.5z" />
 </vector>

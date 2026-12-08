@@ -195,9 +195,7 @@ class MatchViewModel : ViewModel() {
             // Na Noite 1 todos passam pelo aparelho para ver sua função;
             // nas noites seguintes, apenas quem tem ação noturna disponível.
             val queue = if (state.round == 1) {
-                alive.sortedBy {
-                    if (it.role.id == DraculaTheme.anfitriaoDaCasa.id) 1 else 0
-                }.map { it.id }
+                alive.map { it.id }
             } else {
                 val aliveQueue = alive.filter { p ->
                     val isPostMortemOnly = p.role.id == DraculaTheme.morte.id || p.role.id == DraculaTheme.anjo.id
@@ -207,9 +205,6 @@ class MatchViewModel : ViewModel() {
                     val mediumAllowed = p.role.id != DraculaTheme.mediumDoCemiterio.id ||
                         (state.round >= 3 && state.round % 2 == 1 && anyRevivableDead)
                     (!isPostMortemOnly && hasNightPower && hasUses && soulForgeAllowed && mediumAllowed) || p.roleTransitionNotice != null
-                }.sortedBy {
-                    // Morador da Casa age após Vampiros e Assassinos para refletir quem realmente bateu à porta
-                    if (it.role.id == DraculaTheme.anfitriaoDaCasa.id) 1 else 0
                 }.map { it.id }
                 val deadPostMortemQueue = state.players.filter { p ->
                     !p.isAlive &&
