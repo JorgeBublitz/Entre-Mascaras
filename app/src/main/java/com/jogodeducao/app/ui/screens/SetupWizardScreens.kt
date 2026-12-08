@@ -1192,6 +1192,50 @@ fun RolesSetupScreen(
                     }
                 }
             }
+            item {
+                Text(
+                    text = "Classes Pós-Morte (Sorteio no Além)",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = GoldAccent,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Sorteadas à noite para mortos quando há quem possa reviver na partida.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextMuted,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                DraculaTheme.postMortemRoles.chunked(3).forEach { rowRoles ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowRoles.forEach { role ->
+                            ClipRoleGridCard(
+                                role = role,
+                                randomMode = true,
+                                enabled = true,
+                                manualCount = 0,
+                                onCardClick = { inspectedRole = role },
+                                onToggle = { inspectedRole = role },
+                                onMinus = {},
+                                onPlus = {},
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        repeat(3 - rowRoles.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
         }
     }
 

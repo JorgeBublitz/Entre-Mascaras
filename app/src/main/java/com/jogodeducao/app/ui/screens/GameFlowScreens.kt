@@ -702,7 +702,7 @@ private fun NightActionScreen(
     val isCarmillaBlocked = player.actionBlockedThisNight
     val isExecutionerRestNight = role.id == DraculaTheme.carrascoSombrio.id && (state.round % 2 == 0)
     val isMediumUnavailable = role.id == DraculaTheme.mediumDoCemiterio.id &&
-        (state.round < 3 || state.round % 2 != 1 || state.players.none { !it.isAlive })
+        (state.round < 3 || state.round % 2 != 1 || state.players.none { !it.isAlive && it.role.id !in DraculaTheme.nonRevivablePostMortemRoleIds })
     val isRobberDone = role.id == DraculaTheme.ladraoDeTumulos.id && (state.round > 1 || (player.remainingUses ?: 0) <= 0)
     val isPostMortemAlive = (role.id == DraculaTheme.morte.id || role.id == DraculaTheme.anjo.id) && player.isAlive
     val oiledCount = state.players.count { it.isAlive && it.isOiled }
@@ -717,8 +717,10 @@ private fun NightActionScreen(
     }
     val targets = remember(state.players, player.id, role.id, hasVampireMimic) {
         when (role.id) {
-            DraculaTheme.forjadorDeAlmas.id, DraculaTheme.mediumDoCemiterio.id ->
+            DraculaTheme.forjadorDeAlmas.id ->
                 state.players.filter { !it.isAlive }
+            DraculaTheme.mediumDoCemiterio.id ->
+                state.players.filter { !it.isAlive && it.role.id !in DraculaTheme.nonRevivablePostMortemRoleIds }
             DraculaTheme.dracula.id, DraculaTheme.criaDeSangue.id, DraculaTheme.condessaCarmilla.id ->
                 if (hasVampireMimic) {
                     // Fogo amigo ativado (estilo Goose Goose Duck): aliados e mímico aparecem nos alvos para não entregar o infiltrado

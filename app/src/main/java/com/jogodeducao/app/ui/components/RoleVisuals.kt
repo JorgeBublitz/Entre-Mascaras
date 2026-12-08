@@ -103,6 +103,7 @@ object RoleVisuals {
         DraculaTheme.morte.id -> Icons.Rounded.Dangerous
         DraculaTheme.anjo.id -> Icons.Rounded.Shield
         DraculaTheme.renascido.id -> Icons.Rounded.AutoAwesome
+        DraculaTheme.morto.id -> Icons.Rounded.Close
         else -> Icons.Rounded.Group
     }
 
@@ -137,6 +138,7 @@ object RoleVisuals {
         DraculaTheme.morte.id -> "Você caiu, mas a Morte cobra seu tributo (1x): escolha 1 jogador vivo para ceifar nesta noite:"
         DraculaTheme.anjo.id -> "Do além, proteja 1 jogador vivo contra todos os ataques desta noite:"
         DraculaTheme.renascido.id -> "Se você morrer e for ressuscitado pelo Médium do Cemitério, você vence imediatamente!"
+        DraculaTheme.morto.id -> "Você se tornou Morto: não possui poderes e não pode ser ressuscitado."
         else -> "Não há ação nesta noite. Volte a dormir."
     }
 

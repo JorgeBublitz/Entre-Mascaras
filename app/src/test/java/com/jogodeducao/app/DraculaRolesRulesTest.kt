@@ -12,18 +12,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Valida os 4 times, prioridades e ausência de contradições nas 35 classes.
+ * Valida os 4 times, prioridades e ausência de contradições nas 32 classes iniciais + 4 pós-morte.
  */
 class DraculaRolesRulesTest {
 
     @Test
-    fun `todas as 35 classes possuem ids unicos e os 4 times estao representados`() {
+    fun `todas as 32 classes iniciais e 4 pos-morte possuem ids unicos`() {
         val roles = DraculaTheme.allRoles
         val uniqueIds = roles.map { it.id }.toSet()
         val representedFactions = roles.map { it.faction }.toSet()
 
-        assertEquals(35, roles.size)
+        assertEquals(32, roles.size)
         assertEquals(roles.size, uniqueIds.size)
+        assertEquals(4, DraculaTheme.postMortemRoles.size)
+        assertTrue(uniqueIds.intersect(DraculaTheme.postMortemRoleIds).isEmpty())
         assertEquals(
             setOf(Faction.VAMPIROS, Faction.VILA, Faction.ASSASSINOS, Faction.ESPECIAIS),
             representedFactions
@@ -95,5 +97,33 @@ class DraculaRolesRulesTest {
             actions = listOf(NightAction.DeathPostMortemKill(deadMorte.id, alvoCeifado.id))
         )
         assertEquals(listOf(alvoCeifado.id), resultKill.killedPlayers.map { it.id })
+    }
+
+    @Test
+    fun `sorteio pos-morte ocorre apenas com alguem que pode reviver e morto nao pode ser revivido`() {
+        val medium = PlayerState(1, "Medium", DraculaTheme.mediumDoCemiterio, isAlive = true, remainingUses = 1)
+        val deadCampones = PlayerState(2, "Morto1", DraculaTheme.campones, isAlive = false)
+        val deadMorto = PlayerState(3, "MortoFixo", DraculaTheme.morto, isAlive = false)
+
+        // Sem ninguém que possa reviver: morto continua com classe original
+        val noReviveResult = NightResolver.resolve(
+            players = listOf(deadCampones),
+            actions = emptyList()
+        )
+        assertEquals(DraculaTheme.campones.id, noReviveResult.updatedPlayers.first().role.id)
+
+        // Com Médium vivo e com usos: morto não revivido recebe classe pós-morte
+        val raffleResult = NightResolver.resolve(
+            players = listOf(medium, deadCampones),
+            actions = emptyList()
+        )
+        assertTrue(raffleResult.updatedPlayers.first { it.id == deadCampones.id }.role.id in DraculaTheme.postMortemRoleIds)
+
+        // Classe Morto não pode ser ressuscitada pelo Médium
+        val reviveMortoResult = NightResolver.resolve(
+            players = listOf(medium, deadMorto),
+            actions = listOf(NightAction.MediumRevive(medium.id, deadMorto.id))
+        )
+        assertFalse(reviveMortoResult.updatedPlayers.first { it.id == deadMorto.id }.isAlive)
     }
 }

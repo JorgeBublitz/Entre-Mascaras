@@ -188,6 +188,7 @@ class MatchViewModel : ViewModel() {
         _uiState.update { state ->
             val alive = state.players.filter { it.isAlive }
             val anyDead = state.players.any { !it.isAlive }
+            val anyRevivableDead = state.players.any { !it.isAlive && it.role.id !in DraculaTheme.nonRevivablePostMortemRoleIds }
             // Na Noite 1 todos passam pelo aparelho para ver sua função;
             // nas noites seguintes, apenas quem tem ação noturna disponível.
             val queue = if (state.round == 1) {
@@ -199,7 +200,7 @@ class MatchViewModel : ViewModel() {
                     val hasUses = p.remainingUses == null || p.remainingUses > 0
                     val soulForgeAllowed = p.role.id != DraculaTheme.forjadorDeAlmas.id || anyDead
                     val mediumAllowed = p.role.id != DraculaTheme.mediumDoCemiterio.id ||
-                        (state.round >= 3 && state.round % 2 == 1 && anyDead)
+                        (state.round >= 3 && state.round % 2 == 1 && anyRevivableDead)
                     (!isPostMortemOnly && hasNightPower && hasUses && soulForgeAllowed && mediumAllowed) || p.roleTransitionNotice != null
                 }.map { it.id }
                 val deadPostMortemQueue = state.players.filter { p ->

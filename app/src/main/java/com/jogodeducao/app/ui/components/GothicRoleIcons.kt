@@ -94,5 +94,6 @@ private fun roleDrawableRes(roleId: String): Int = when (roleId) {
     DraculaTheme.ladraoDeTumulos.id -> R.drawable.ic_role_ladrao_tumulos
     DraculaTheme.arautoDaLoucura.id -> R.drawable.ic_role_arauto_loucura
     DraculaTheme.renascido.id -> R.drawable.ic_role_renascido
+    DraculaTheme.morto.id -> R.drawable.ic_role_morto
     else -> R.drawable.ic_role_campones
 }

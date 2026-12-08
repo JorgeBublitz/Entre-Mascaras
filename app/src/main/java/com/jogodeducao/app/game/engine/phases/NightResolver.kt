@@ -25,6 +25,7 @@ object NightResolver {
         moonOmen: MoonOmen = MoonOmen.LUA_SERENA
     ): NightResolutionResult {
         val mutablePlayers = players.associateBy { it.id }.toMutableMap()
+        val alreadyDeadIdsBeforeNight = players.filter { !it.isAlive }.map { it.id }.toSet()
         val chronicles = mutableListOf<ChronicleEntry>()
         val newDeathCauses = existingDeathCauses.toMutableMap()
         val pendingKills = linkedMapOf<Int, String>() // targetId -> cause
@@ -457,7 +458,10 @@ object NightResolver {
             .forEach { act ->
                 val actor = mutablePlayers[act.actorId]
                 val deadTarget = mutablePlayers[act.deadTargetId]
-                if (actor != null && actor.isAlive && (actor.remainingUses ?: 0) > 0 && deadTarget != null && !deadTarget.isAlive) {
+                if (actor != null && actor.isAlive && (actor.remainingUses ?: 0) > 0 &&
+                    deadTarget != null && !deadTarget.isAlive &&
+                    deadTarget.role.id !in DraculaTheme.nonRevivablePostMortemRoleIds
+                ) {
                     mutablePlayers[actor.id] = actor.copy(remainingUses = (actor.remainingUses ?: 1) - 1)
                     mutablePlayers[deadTarget.id] = deadTarget.copy(
                         isAlive = true,
@@ -616,6 +620,44 @@ object NightResolver {
                         )
                     }
                 }
+        }
+
+        // 11. Sorteio de classe pós-morte (apenas se houver alguém vivo capaz de reviver na partida)
+        val canSomeoneRevive = mutablePlayers.values.any {
+            it.isAlive && it.role.id == DraculaTheme.mediumDoCemiterio.id && (it.remainingUses ?: 0) > 0
+        }
+        if (canSomeoneRevive) {
+            val eligibleDead = mutablePlayers.values.filter {
+                !it.isAlive &&
+                    it.id in alreadyDeadIdsBeforeNight &&
+                    it.role.id !in DraculaTheme.postMortemRoleIds
+            }
+            if (eligibleDead.isNotEmpty()) {
+                val existingPostMortemIds = mutablePlayers.values
+                    .map { it.role.id }
+                    .filter { it in DraculaTheme.postMortemRoleIds }
+                    .toSet()
+                val availableRoles = buildList {
+                    if (DraculaTheme.morte.id !in existingPostMortemIds) add(DraculaTheme.morte)
+                    if (DraculaTheme.anjo.id !in existingPostMortemIds) add(DraculaTheme.anjo)
+                    if (DraculaTheme.renascido.id !in existingPostMortemIds) add(DraculaTheme.renascido)
+                    add(DraculaTheme.morto)
+                }
+                val chosenDead = eligibleDead.random()
+                val chosenRole = availableRoles.random()
+                val notice = when (chosenRole.id) {
+                    DraculaTheme.morte.id -> "No além, você recebeu a classe pós-morte Morte (Vampiros)! Você acorda à noite 1x para ceifar 1 jogador vivo."
+                    DraculaTheme.anjo.id -> "No além, você recebeu a classe pós-morte Anjo (Vila)! Você acorda à noite até 2x para proteger 1 jogador vivo."
+                    DraculaTheme.renascido.id -> "No além, você recebeu a classe pós-morte Renascido! Se o Médium do Cemitério te ressuscitar, você vence na hora!"
+                    else -> "No além, você se tornou Morto. Você não pode ser ressuscitado e não possui ações."
+                }
+                mutablePlayers[chosenDead.id] = chosenDead.copy(
+                    role = chosenRole,
+                    remainingUses = chosenRole.maxUses,
+                    lastTargetId = null,
+                    roleTransitionNotice = notice
+                )
+            }
         }
 
         // Fatos confirmados no topo das Crônicas

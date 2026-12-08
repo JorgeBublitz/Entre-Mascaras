@@ -442,8 +442,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 50,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Pós-morte (Vampiros): enquanto viva, ajuda o clã na discussão. Se morrer, acorda 1 única vez à noite para ceifar 1 jogador vivo!",
-        ruleNotes = "Seu poder desperta apenas após a sua morte (de dia ou de noite). Na noite seguinte ao seu fim, você escolhe 1 jogador vivo para levar junto com você."
+        summary = "Pós-morte (Vampiros): sorteada para um jogador morto. Acorda 1 única vez à noite para ceifar 1 jogador vivo e some da lista de ressurreição!",
+        ruleNotes = "Não é sorteada no início da partida. Se houver quem possa reviver na partida, um morto pode receber esta classe à noite, independente da sua classe anterior."
     )
 
     val anjo = RoleDefinition(
@@ -455,9 +455,9 @@ object DraculaTheme : ThemeContract {
         maxUses = 2,
         nightPriority = 11,
         canTargetSelf = false,
-        canRepeatTargetConsecutively = true,
-        summary = "Pós-morte (Vila): se você morrer, desperta como Anjo e ganha 2 bênçãos noturnas para proteger 1 jogador vivo por noite!",
-        ruleNotes = "Não age enquanto vivo. Depois de morrer, você continua acordando à noite por até 2 vezes para blindar um aliado contra ataques letais."
+        canRepeatTargetConsecutively = false,
+        summary = "Pós-morte (Vila): sorteada para um jogador morto. Ganha 2 bênçãos noturnas para proteger 1 jogador vivo por noite e some da lista de ressurreição!",
+        ruleNotes = "Não é sorteada no início da partida. Se houver quem possa reviver na partida, um morto pode receber esta classe à noite, independente da sua classe anterior."
     )
 
     val renascido = RoleDefinition(
@@ -467,16 +467,30 @@ object DraculaTheme : ThemeContract {
         maxPerMatch = 1,
         timing = ActionTiming.PASSIVO,
         nightPriority = 99,
-        summary = "Você joga sozinho: se morrer e for trazido de volta à vida pelo Médium do Cemitério, você vence a partida na hora!",
-        ruleNotes = "Tente convencer a vila ou os vilões a te eliminar e faça o Médium do Cemitério acreditar que vale a pena te ressuscitar a partir da 3ª noite."
+        summary = "Pós-morte (Especial): sorteada para um jogador morto. Se for trazido de volta à vida pelo Médium do Cemitério, você vence na hora!",
+        ruleNotes = "Não é sorteada no início da partida. Diferente das outras classes pós-morte, continua elegível na lista do Médium para poder vencer ao ressuscitar."
     )
+
+    val morto = RoleDefinition(
+        id = "morto",
+        name = "Morto",
+        faction = Faction.ESPECIAIS,
+        maxPerMatch = null,
+        timing = ActionTiming.PASSIVO,
+        nightPriority = 99,
+        summary = "Pós-morte (Neutro): você partiu desta vida, não faz nada à noite e não pode ser ressuscitado. Serve para confundir os vivos!",
+        ruleNotes = "Não é sorteada no início da partida. Ao receber esta classe no além, você desaparece da lista do Médium para que ninguém saiba se você virou Morte, Anjo ou apenas Morto."
+    )
+
+    val postMortemRoles: List<RoleDefinition> = listOf(morte, anjo, renascido, morto)
+    val postMortemRoleIds: Set<String> = postMortemRoles.map { it.id }.toSet()
+    val nonRevivablePostMortemRoleIds: Set<String> = setOf(morte.id, anjo.id, morto.id)
 
     val allRoles: List<RoleDefinition> = listOf(
         dracula,
         criaDeSangue,
         condessaCarmilla,
         gargulaDePedra,
-        morte,
         ceifador,
         licantropo,
         alquimistaDaPeste,
@@ -486,7 +500,6 @@ object DraculaTheme : ThemeContract {
         alquimista,
         ilusionista,
         escudeiroLeal,
-        anjo,
         cacadorDeReliquias,
         cacadorDeVampiros,
         bruxaDoGrimorio,
@@ -505,7 +518,6 @@ object DraculaTheme : ThemeContract {
         arautoDaLoucura,
         incendiarioDaCripta,
         cacadorDeRecompensas,
-        ladraoDeTumulos,
-        renascido
+        ladraoDeTumulos
     )
 }
