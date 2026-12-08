@@ -167,10 +167,26 @@ object NightResolver {
                 }
             }
             val visitor = mutablePlayers[hostDecision.visitorId]
+            val visitorIsInnocent = visitor != null &&
+                visitor.isAlive &&
+                visitor.role.faction != Faction.VAMPIROS &&
+                visitor.role.faction != Faction.ASSASSINOS
             when {
-                targetedByVampire || visitor?.role?.faction == Faction.VAMPIROS ->
+                targetedByVampire -> {
                     pendingKills[hostId] = "Vampiros (Convidou à casa)"
-                targetedByAssassin || visitor?.role?.faction == Faction.ASSASSINOS ->
+                    if (visitorIsInnocent) {
+                        pendingKills.putIfAbsent(visitor!!.id, "Vampiros (Visitante na casa aberta)")
+                    }
+                }
+                targetedByAssassin -> {
+                    pendingKills[hostId] = "Assassinos (Convidou à casa)"
+                    if (visitorIsInnocent) {
+                        pendingKills.putIfAbsent(visitor!!.id, "Assassinos (Visitante na casa aberta)")
+                    }
+                }
+                visitor?.role?.faction == Faction.VAMPIROS ->
+                    pendingKills[hostId] = "Vampiros (Convidou à casa)"
+                visitor?.role?.faction == Faction.ASSASSINOS ->
                     pendingKills[hostId] = "Assassinos (Convidou à casa)"
                 else -> hostSafePlayerId = hostId
             }

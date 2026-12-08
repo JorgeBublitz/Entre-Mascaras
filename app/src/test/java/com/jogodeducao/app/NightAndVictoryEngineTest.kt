@@ -155,6 +155,17 @@ class NightAndVictoryEngineTest {
         )
         assertTrue(resRefused.updatedPlayers.first { it.id == 1 }.isAlive)
 
+        // Aceitou Camponesa (2) e Vampiro (0) atacou Bruno (1) -> dono da casa e visita morrem juntos!
+        val resBothDead = NightResolver.resolve(
+            list,
+            listOf(
+                NightAction.HostDoorDecision(actorId = 1, visitorId = 2, accepted = true),
+                NightAction.VampireVote(actorId = 0, targetId = 1, convertInsteadOfKill = false)
+            )
+        )
+        assertFalse(resBothDead.updatedPlayers.first { it.id == 1 }.isAlive)
+        assertFalse(resBothDead.updatedPlayers.first { it.id == 2 }.isAlive)
+
         // Aceitou Camponesa (2) sem Vampiro/Assassino atacando -> fica seguro dentro da casa
         val resSafe = NightResolver.resolve(
             list,
@@ -163,6 +174,7 @@ class NightAndVictoryEngineTest {
             )
         )
         assertTrue(resSafe.updatedPlayers.first { it.id == 1 }.isAlive)
+        assertTrue(resSafe.updatedPlayers.first { it.id == 2 }.isAlive)
     }
 
     @Test
