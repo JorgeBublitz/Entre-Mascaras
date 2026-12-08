@@ -450,4 +450,141 @@ class FullMatchSimulationTest {
         assertTrue(purified.updatedPlayers.first { it.id == campones.id }.isAlive)
         assertFalse(purified.updatedPlayers.first { it.id == campones.id }.isPoisonedPendingDeath)
     }
+
+    @Test
+    fun `jogo 7 rapido - Cria Gargula Ceifador Fera Sineiro Ilusionista Escudeiro Cacadores Bruxa Guardiao e Sacerdote`() {
+        val vm = MatchViewModel()
+        val config = MatchConfig(
+            playerNames = listOf("N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10", "N11", "N12"),
+            randomRolesMode = false,
+            manualRoleCounts = mapOf(
+                DraculaTheme.criaDeSangue.id to 1,
+                DraculaTheme.gargulaDePedra.id to 1,
+                DraculaTheme.ceifador.id to 1,
+                DraculaTheme.licantropo.id to 1,
+                DraculaTheme.sineiro.id to 1,
+                DraculaTheme.ilusionista.id to 1,
+                DraculaTheme.escudeiroLeal.id to 1,
+                DraculaTheme.cacadorDeReliquias.id to 1,
+                DraculaTheme.cacadorDeVampiros.id to 1,
+                DraculaTheme.bruxaDoGrimorio.id to 1,
+                DraculaTheme.guardiaoDoRelogio.id to 1,
+                DraculaTheme.sacerdoteDaCapela.id to 1
+            ),
+            ghostVoteEnabled = false
+        )
+        assertNull(vm.startMatch(config, random = Random(77)))
+        runFastRoleReveal(vm)
+
+        val pMap = vm.uiState.value.players.associateBy { it.role.id }
+        val cria = pMap.getValue(DraculaTheme.criaDeSangue.id)
+        val gargula = pMap.getValue(DraculaTheme.gargulaDePedra.id)
+        val ceifador = pMap.getValue(DraculaTheme.ceifador.id)
+        val fera = pMap.getValue(DraculaTheme.licantropo.id)
+        val sineiro = pMap.getValue(DraculaTheme.sineiro.id)
+        val ilusionista = pMap.getValue(DraculaTheme.ilusionista.id)
+        val escudeiro = pMap.getValue(DraculaTheme.escudeiroLeal.id)
+        val reliquias = pMap.getValue(DraculaTheme.cacadorDeReliquias.id)
+        val cacadorVamp = pMap.getValue(DraculaTheme.cacadorDeVampiros.id)
+        val bruxa = pMap.getValue(DraculaTheme.bruxaDoGrimorio.id)
+        val guardiao = pMap.getValue(DraculaTheme.guardiaoDoRelogio.id)
+        val sacerdote = pMap.getValue(DraculaTheme.sacerdoteDaCapela.id)
+
+        // Noite 1: Sineiro silencia Ceifador; Gárgula protege Cria; Sacerdote abençoa Guardião;
+        // Escudeiro escolta Sacerdote; Ilusionista usa Espelho em Bruxa; Cria ataca Fera (absorvido pela armadura!);
+        // Relíquias ataca Gargula (acerto -> Gargula cai!); Caçador de Vampiros estaca Cria (revela identidade);
+        // Bruxa usa Poção da Vida e Guardião protege Sacerdote.
+        val res = NightResolver.resolve(
+            players = vm.uiState.value.players,
+            actions = listOf(
+                NightAction.Silence(sineiro.id, ceifador.id),
+                NightAction.GargoyleProtect(gargula.id, cria.id),
+                NightAction.PriestHolyWater(sacerdote.id, cria.id), // atordoa Cria na próxima noite
+                NightAction.BodyguardProtect(escudeiro.id, sacerdote.id),
+                NightAction.IllusionProtect(ilusionista.id, bruxa.id, reflectAttack = true),
+                NightAction.AssassinAttack(ceifador.id, bruxa.id), // silenciado pelo Sineiro!
+                NightAction.VampireVote(cria.id, fera.id, false), // Fera absorve com armadura!
+                NightAction.RelicAttack(reliquias.id, gargula.id), // Gárgula é Vampiro -> morre!
+                NightAction.VampireHunterStake(cacadorVamp.id, cria.id), // Estaca perfura proteção da Gárgula!
+                NightAction.WitchHealAllVampires(bruxa.id),
+                NightAction.ClockRewind(guardiao.id, sacerdote.id)
+            )
+        )
+        assertFalse(res.updatedPlayers.first { it.id == gargula.id }.isAlive)
+        assertFalse(res.updatedPlayers.first { it.id == cria.id }.isAlive)
+        assertTrue(res.updatedPlayers.first { it.id == bruxa.id }.isAlive)
+        assertTrue(res.updatedPlayers.first { it.id == fera.id }.isAlive)
+        assertFalse(res.updatedPlayers.first { it.id == fera.id }.hasFeraArmor)
+        assertTrue(res.chronicles.any { it.message.contains("Caçador de Vampiros") })
+
+        // Bruxa usa Poção da Morte no Escudeiro -> como Escudeiro escolta Sacerdote, testamos também Poção da Morte
+        val witchKillRes = NightResolver.resolve(
+            players = res.updatedPlayers,
+            actions = listOf(NightAction.WitchKill(bruxa.id, ceifador.id))
+        )
+        assertFalse(witchKillRes.updatedPlayers.first { it.id == ceifador.id }.isAlive)
+    }
+
+    @Test
+    fun `jogo 8 rapido - Forjador Vulto Diva Arauto da Loucura e pos-morte Morte Anjo Morto`() {
+        val vm = MatchViewModel()
+        val config = MatchConfig(
+            playerNames = listOf("F1", "F2", "F3", "F4", "F5", "F6"),
+            randomRolesMode = false,
+            manualRoleCounts = mapOf(
+                DraculaTheme.dracula.id to 1,
+                DraculaTheme.forjadorDeAlmas.id to 1,
+                DraculaTheme.vultoDasMascaras.id to 1,
+                DraculaTheme.martirDoSino.id to 1,
+                DraculaTheme.arautoDaLoucura.id to 1,
+                DraculaTheme.campones.id to 1
+            ),
+            ghostVoteEnabled = false
+        )
+        assertNull(vm.startMatch(config, random = Random(88)))
+        runFastRoleReveal(vm)
+
+        val pMap = vm.uiState.value.players.associateBy { it.role.id }
+        val dracula = pMap.getValue(DraculaTheme.dracula.id)
+        val forjador = pMap.getValue(DraculaTheme.forjadorDeAlmas.id)
+        val vulto = pMap.getValue(DraculaTheme.vultoDasMascaras.id)
+        val diva = pMap.getValue(DraculaTheme.martirDoSino.id)
+        val arauto = pMap.getValue(DraculaTheme.arautoDaLoucura.id)
+        val campones = pMap.getValue(DraculaTheme.campones.id)
+
+        // Noite 1: Drácula mata Diva da Ópera -> ecoa nas Crônicas; Vulto investiga
+        val night1 = NightResolver.resolve(
+            players = vm.uiState.value.players,
+            actions = listOf(
+                NightAction.VampireVote(dracula.id, diva.id, false),
+                NightAction.OracleInspect(vulto.id, dracula.id)
+            )
+        )
+        assertFalse(night1.updatedPlayers.first { it.id == diva.id }.isAlive)
+        assertTrue(night1.chronicles.any { it.message.contains("Diva da Ópera") })
+
+        // Noite 2: Forjador consulta a causa da morte da Diva; Morte e Anjo pós-morte agem em paralelo
+        val deadMorte = com.jogodeducao.app.game.shared.models.PlayerState(90, "MortePM", DraculaTheme.morte, isAlive = false, remainingUses = 1)
+        val deadAnjo = com.jogodeducao.app.game.shared.models.PlayerState(91, "AnjoPM", DraculaTheme.anjo, isAlive = false, remainingUses = 2)
+        val deadMorto = com.jogodeducao.app.game.shared.models.PlayerState(92, "MortoPM", DraculaTheme.morto, isAlive = false)
+        val night2 = NightResolver.resolve(
+            players = night1.updatedPlayers + listOf(deadMorte, deadAnjo, deadMorto),
+            actions = listOf(
+                NightAction.SoulForgeInspect(forjador.id, diva.id),
+                NightAction.AngelPostMortemProtect(deadAnjo.id, campones.id),
+                NightAction.DeathPostMortemKill(deadMorte.id, forjador.id, campones.id)
+            ),
+            existingDeathCauses = night1.deathCauses
+        )
+        assertFalse(night2.updatedPlayers.first { it.id == forjador.id }.isAlive)
+        assertEquals(DraculaTheme.morto.id, night2.updatedPlayers.first { it.id == forjador.id }.role.id)
+        assertTrue(night2.updatedPlayers.first { it.id == campones.id }.isAlive) // protegido pelo Anjo!
+
+        // Dia: Arauto da Loucura é linchado na votação -> vitória imediata dos Especiais!
+        val arautoWin = com.jogodeducao.app.game.engine.victory.VictoryChecker.checkAfterDayLynch(
+            lynchedPlayer = arauto.copy(isAlive = false),
+            players = night2.updatedPlayers
+        )
+        assertEquals(Faction.ESPECIAIS, arautoWin?.winner)
+    }
 }
