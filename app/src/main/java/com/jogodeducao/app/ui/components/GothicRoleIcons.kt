@@ -51,7 +51,7 @@ fun GothicRoleIcon(
             Icon(
                 painter = painterResource(id = drawableId),
                 contentDescription = null,
-                tint = Color.White,
+                tint = if (roleId == DraculaTheme.martirDoSino.id) Color.Unspecified else Color.White,
                 modifier = Modifier.fillMaxSize()
             )
         }

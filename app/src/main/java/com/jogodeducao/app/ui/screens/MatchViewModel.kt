@@ -195,7 +195,9 @@ class MatchViewModel : ViewModel() {
             // Na Noite 1 todos passam pelo aparelho para ver sua função;
             // nas noites seguintes, apenas quem tem ação noturna disponível.
             val queue = if (state.round == 1) {
-                alive.map { it.id }
+                alive.sortedBy {
+                    if (it.role.id == DraculaTheme.anfitriaoDaCasa.id) 1 else 0
+                }.map { it.id }
             } else {
                 val aliveQueue = alive.filter { p ->
                     val isPostMortemOnly = p.role.id == DraculaTheme.morte.id || p.role.id == DraculaTheme.anjo.id
