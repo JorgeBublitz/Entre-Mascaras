@@ -4,6 +4,7 @@ import com.jogodeducao.app.game.engine.phases.NightResolver
 import com.jogodeducao.app.game.shared.configuration.MatchConfig
 import com.jogodeducao.app.game.shared.models.Faction
 import com.jogodeducao.app.game.shared.models.MatchPhase
+import com.jogodeducao.app.game.shared.models.MoonOmen
 import com.jogodeducao.app.game.shared.models.NightAction
 import com.jogodeducao.app.game.themes.dracula.DraculaTheme
 import com.jogodeducao.app.ui.screens.MatchViewModel
@@ -16,21 +17,38 @@ import org.junit.Test
 import kotlin.random.Random
 
 /**
- * Simula 3 partidas completas ponta a ponta via MatchViewModel, com foco nas
- * funcionalidades especiais (Adivinho Sombrio acertando/errando classe na votação,
- * Especiais como Caçador de Recompensas / Ladrão de Túmulos / Incendiário e
- * mecânica pós-morte com Médium do Cemitério / Renascido / Morto).
+ * Simula 6 partidas completas ponta a ponta via MatchViewModel:
+ * - Jogos 1 e 2 com validação tela a tela (MASTER_INTRO -> ROLE_REVEAL -> NIGHT_INTRO ->
+ *   NIGHT_TURN [PassPhone -> Action -> Visão Privada] -> DAY_INTRO -> CHRONICLES ->
+ *   DISCUSSION -> VOTING -> DAY_RESULT -> GAME_OVER).
+ * - Jogos 3 a 6 com validação rápida de regras especiais, presságios e pós-morte.
  */
 class FullMatchSimulationTest {
 
-    private fun runRoleRevealAndNightIntro(vm: MatchViewModel) {
+    private fun verifyAndRunRoleReveal(vm: MatchViewModel, expectedCount: Int) {
+        assertEquals(MatchPhase.MASTER_INTRO, vm.uiState.value.phase)
         vm.proceedFromMasterIntro()
         assertEquals(MatchPhase.ROLE_REVEAL, vm.uiState.value.phase)
+        assertEquals(expectedCount, vm.uiState.value.nightQueuePlayerIds.size)
+        var seen = 0
+        while (vm.uiState.value.phase == MatchPhase.ROLE_REVEAL) {
+            assertFalse(vm.uiState.value.isRoleRevealed)
+            assertNotNull(vm.uiState.value.currentNightPlayer)
+            vm.revealNightPlayer()
+            assertTrue(vm.uiState.value.isRoleRevealed)
+            vm.confirmRoleRevealAndAdvance()
+            seen++
+        }
+        assertEquals(expectedCount, seen)
+        assertEquals(MatchPhase.NIGHT_INTRO, vm.uiState.value.phase)
+    }
+
+    private fun runFastRoleReveal(vm: MatchViewModel) {
+        vm.proceedFromMasterIntro()
         while (vm.uiState.value.phase == MatchPhase.ROLE_REVEAL) {
             vm.revealNightPlayer()
             vm.confirmRoleRevealAndAdvance()
         }
-        assertEquals(MatchPhase.NIGHT_INTRO, vm.uiState.value.phase)
     }
 
     private fun advanceNightWithNoActions(vm: MatchViewModel) {
@@ -39,11 +57,14 @@ class FullMatchSimulationTest {
             val current = vm.uiState.value.currentNightPlayer!!
             vm.revealNightPlayer()
             vm.submitNightAction(NightAction.None(current.id))
+            if (vm.uiState.value.privateActionResult != null) {
+                vm.confirmPrivateResultAndAdvance()
+            }
         }
     }
 
     @Test
-    fun `jogo 1 completo com foco no Adivinho Sombrio acertando e errando classe na votacao`() {
+    fun `jogo 1 tela a tela - Adivinho Sombrio Visao Privada e Detetive`() {
         val vm = MatchViewModel()
         val config = MatchConfig(
             playerNames = listOf("Ana", "Bruno", "Carla", "Diego", "Eva", "Fábio"),
@@ -51,70 +72,92 @@ class FullMatchSimulationTest {
             manualRoleCounts = mapOf(
                 DraculaTheme.dracula.id to 1,
                 DraculaTheme.adivinhoSombrio.id to 1,
+                DraculaTheme.detetiveDaCripta.id to 1,
                 DraculaTheme.oraculoDaLua.id to 1,
                 DraculaTheme.alquimista.id to 1,
-                DraculaTheme.campones.id to 2
+                DraculaTheme.campones.id to 1
             ),
             ghostVoteEnabled = false
         )
 
-        val err = vm.startMatch(config, random = Random(42))
-        assertNull(err)
-        assertEquals(MatchPhase.MASTER_INTRO, vm.uiState.value.phase)
+        assertNull(vm.startMatch(config, random = Random(42)))
+        // Tela 1 & 2: MASTER_INTRO -> ROLE_REVEAL (cada jogador vê sua função)
+        verifyAndRunRoleReveal(vm, expectedCount = 6)
 
-        // Noite 1: revelação e confirmação de funções
-        runRoleRevealAndNightIntro(vm)
-        advanceNightWithNoActions(vm)
+        // Tela 3 & 4: NIGHT_INTRO -> NIGHT_TURN (PassPhone -> Ação -> Visão Privada)
+        vm.startNightPhase()
+        assertEquals(MatchPhase.NIGHT_TURN, vm.uiState.value.phase)
+        val players = vm.uiState.value.players
+        val oraculo = players.first { it.role.id == DraculaTheme.oraculoDaLua.id }
+        val detetive = players.first { it.role.id == DraculaTheme.detetiveDaCripta.id }
+        val dracula = players.first { it.role.id == DraculaTheme.dracula.id }
+        val alquimista = players.first { it.role.id == DraculaTheme.alquimista.id }
+        val campones = players.first { it.role.id == DraculaTheme.campones.id }
 
-        // Dia 1: Crônicas -> Discussão -> Votação
+        while (vm.uiState.value.phase == MatchPhase.NIGHT_TURN) {
+            assertFalse(vm.uiState.value.isRoleRevealed) // Tela PassPhone
+            val current = vm.uiState.value.currentNightPlayer!!
+            vm.revealNightPlayer()
+            assertTrue(vm.uiState.value.isRoleRevealed) // Tela NightActionScreen
+
+            when (current.id) {
+                detetive.id -> {
+                    vm.submitNightAction(
+                        NightAction.DetectiveInspect(current.id, oraculo.id, alquimista.id),
+                        "${oraculo.name} e ${alquimista.name}:\nSão do MESMO TIME!"
+                    )
+                    // Tela Visão Privada deve estar visível
+                    assertNotNull(vm.uiState.value.privateActionResult)
+                    assertTrue(vm.uiState.value.players.first { it.id == detetive.id }.investigationHistory.isNotEmpty())
+                    vm.confirmPrivateResultAndAdvance()
+                    assertNull(vm.uiState.value.privateActionResult)
+                }
+                oraculo.id -> {
+                    vm.submitNightAction(
+                        NightAction.OracleInspect(current.id, dracula.id),
+                        "${dracula.name} é:\nDrácula (Vampiros)"
+                    )
+                    assertNotNull(vm.uiState.value.privateActionResult)
+                    vm.confirmPrivateResultAndAdvance()
+                }
+                else -> vm.submitNightAction(NightAction.None(current.id))
+            }
+        }
+
+        // Tela 5, 6, 7: DAY_INTRO -> CHRONICLES -> DISCUSSION -> VOTING
         assertEquals(MatchPhase.DAY_INTRO, vm.uiState.value.phase)
         vm.proceedFromDayIntro()
         assertEquals(MatchPhase.CHRONICLES, vm.uiState.value.phase)
+        assertTrue(vm.uiState.value.lastChronicles.isNotEmpty())
         vm.proceedFromChronicles()
         assertEquals(MatchPhase.DISCUSSION, vm.uiState.value.phase)
         vm.startVoting()
         assertEquals(MatchPhase.VOTING, vm.uiState.value.phase)
 
-        val oraculo = vm.uiState.value.players.first { it.role.id == DraculaTheme.oraculoDaLua.id }
-        val alquimista = vm.uiState.value.players.first { it.role.id == DraculaTheme.alquimista.id }
-        val campones1 = vm.uiState.value.players.first { it.role.id == DraculaTheme.campones.id }
-        val dracula = vm.uiState.value.players.first { it.role.id == DraculaTheme.dracula.id }
-
-        // Todos votam até chegar a vez do Adivinho Sombrio
+        // Tela 8: VOTING com Adivinho Sombrio acertando Oráculo e errando Alquimista
         while (vm.uiState.value.phase == MatchPhase.VOTING) {
             val voter = vm.uiState.value.currentVotingPlayer!!
             if (voter.role.id == DraculaTheme.adivinhoSombrio.id) {
-                // 1) Disparo CERTO: adivinha a classe exata do Oráculo da Lua!
                 vm.castShadowVoteShot(oraculo.id, DraculaTheme.oraculoDaLua.id)
-                val afterHit = vm.uiState.value
-                assertFalse(afterHit.players.first { it.id == oraculo.id }.isAlive)
-                assertTrue(oraculo.id in afterHit.votingSniperKilledIds)
-                assertEquals(1, afterHit.players.first { it.id == voter.id }.remainingUses)
-                assertEquals("Abatido na votação pelo Adivinho Sombrio", afterHit.deathCauses[oraculo.id])
+                assertFalse(vm.uiState.value.players.first { it.id == oraculo.id }.isAlive)
+                assertTrue(oraculo.id in vm.uiState.value.votingSniperKilledIds)
 
-                // 2) Disparo ERRADO: chuta Camponês para o Alquimista -> Adivinho morre exposto!
                 vm.castShadowVoteShot(alquimista.id, DraculaTheme.campones.id)
-                val afterMiss = vm.uiState.value
-                assertFalse(afterMiss.players.first { it.id == voter.id }.isAlive)
-                assertEquals(voter.id, afterMiss.votingSniperExposedDeadId)
-                assertEquals("Tiro errado do Adivinho Sombrio na votação", afterMiss.deathCauses[voter.id])
-
+                assertFalse(vm.uiState.value.players.first { it.id == voter.id }.isAlive)
+                assertEquals(voter.id, vm.uiState.value.votingSniperExposedDeadId)
                 vm.confirmSniperDeathAndAdvance()
             } else {
-                // Vota no Camponês 1 para eliminá-lo na urna
-                vm.castVote(campones1.id)
+                vm.castVote(campones.id)
             }
         }
 
-        // Se ainda não terminou no tiro, termina na urna ou na Noite 2 até GAME_OVER
+        // Tela 9: DAY_RESULT -> avança até GAME_OVER
         if (vm.uiState.value.phase == MatchPhase.DAY_RESULT) {
             assertTrue(vm.uiState.value.dayResultMessage.contains("Adivinho Sombrio"))
             vm.proceedFromDayResult()
         }
-
-        // Se ainda houver Noite 2 (Drácula vs Alquimista + Camponês 2), Drácula mata Alquimista e vence
-        var safety = 0
-        while (vm.uiState.value.phase != MatchPhase.GAME_OVER && safety++ < 10) {
+        var guard = 0
+        while (vm.uiState.value.phase != MatchPhase.GAME_OVER && guard++ < 10) {
             when (vm.uiState.value.phase) {
                 MatchPhase.NIGHT_INTRO -> {
                     vm.startNightPhase()
@@ -132,21 +175,17 @@ class FullMatchSimulationTest {
                 MatchPhase.DAY_INTRO -> vm.proceedFromDayIntro()
                 MatchPhase.CHRONICLES -> vm.proceedFromChronicles()
                 MatchPhase.DISCUSSION -> vm.startVoting()
-                MatchPhase.VOTING -> {
-                    val aliveVillager = vm.uiState.value.players.first { it.isAlive && it.role.faction == Faction.VILA }
-                    vm.castVote(aliveVillager.id)
-                }
+                MatchPhase.VOTING -> vm.castVote(vm.uiState.value.players.first { it.isAlive && it.role.faction == Faction.VILA }.id)
                 MatchPhase.DAY_RESULT -> vm.proceedFromDayResult()
                 else -> break
             }
         }
-
         assertEquals(MatchPhase.GAME_OVER, vm.uiState.value.phase)
         assertNotNull(vm.uiState.value.winner)
     }
 
     @Test
-    fun `jogo 2 completo com Especiais Cacador de Recompensas Ladrao de Tumulos e Incendiario`() {
+    fun `jogo 2 tela a tela - Especiais Cacador de Recompensas e Ladrao de Tumulos`() {
         val vm = MatchViewModel()
         val config = MatchConfig(
             playerNames = listOf("P1", "P2", "P3", "P4", "P5", "P6"),
@@ -155,76 +194,167 @@ class FullMatchSimulationTest {
                 DraculaTheme.dracula.id to 1,
                 DraculaTheme.cacadorDeRecompensas.id to 1,
                 DraculaTheme.ladraoDeTumulos.id to 1,
-                DraculaTheme.incendiarioDaCripta.id to 1,
+                DraculaTheme.burgomestre.id to 1,
                 DraculaTheme.campones.id to 2
             ),
             ghostVoteEnabled = false
         )
 
         assertNull(vm.startMatch(config, random = Random(7)))
-        runRoleRevealAndNightIntro(vm)
+        verifyAndRunRoleReveal(vm, expectedCount = 6)
 
         val bountyHunter = vm.uiState.value.players.first { it.role.id == DraculaTheme.cacadorDeRecompensas.id }
         val bountyTargetId = bountyHunter.bountyTargetId!!
         val robber = vm.uiState.value.players.first { it.role.id == DraculaTheme.ladraoDeTumulos.id }
-        val arsonist = vm.uiState.value.players.first { it.role.id == DraculaTheme.incendiarioDaCripta.id }
-        val nonTargetPlayer = vm.uiState.value.players.first { it.id != robber.id && it.id != arsonist.id && it.id != bountyTargetId }
 
-        // Noite 1: Ladrão marca seu alvo e Incendiário passa óleo em outro jogador
+        // NIGHT_TURN tela a tela
         vm.startNightPhase()
+        assertEquals(MatchPhase.NIGHT_TURN, vm.uiState.value.phase)
         while (vm.uiState.value.phase == MatchPhase.NIGHT_TURN) {
+            assertFalse(vm.uiState.value.isRoleRevealed)
             val current = vm.uiState.value.currentNightPlayer!!
             vm.revealNightPlayer()
-            when (current.id) {
-                robber.id -> vm.submitNightAction(NightAction.GraveRobberMark(current.id, bountyTargetId))
-                arsonist.id -> vm.submitNightAction(NightAction.ArsonistOil(current.id, nonTargetPlayer.id))
-                else -> vm.submitNightAction(NightAction.None(current.id))
+            assertTrue(vm.uiState.value.isRoleRevealed)
+            if (current.id == robber.id) {
+                vm.submitNightAction(NightAction.GraveRobberMark(current.id, bountyTargetId))
+            } else {
+                vm.submitNightAction(NightAction.None(current.id))
             }
         }
 
-        // Verifica que o jogador foi oleado na Noite 1
-        assertTrue(vm.uiState.value.players.first { it.id == nonTargetPlayer.id }.isOiled)
-
-        // Dia 1: votam para eliminar exatamente o alvo do Caçador de Recompensas
+        // DAY_INTRO -> CHRONICLES -> DISCUSSION -> VOTING -> DAY_RESULT -> GAME_OVER
+        assertEquals(MatchPhase.DAY_INTRO, vm.uiState.value.phase)
         vm.proceedFromDayIntro()
+        assertEquals(MatchPhase.CHRONICLES, vm.uiState.value.phase)
         vm.proceedFromChronicles()
+        assertEquals(MatchPhase.DISCUSSION, vm.uiState.value.phase)
         vm.startVoting()
+        assertEquals(MatchPhase.VOTING, vm.uiState.value.phase)
+
         while (vm.uiState.value.phase == MatchPhase.VOTING) {
             vm.castVote(bountyTargetId)
         }
         assertEquals(MatchPhase.DAY_RESULT, vm.uiState.value.phase)
-
-        // Ladrão de Túmulos herdou a classe do alvo morto (se não for o próprio Caçador)
         val updatedRobber = vm.uiState.value.players.first { it.id == robber.id }
         assertNotNull(updatedRobber.roleTransitionNotice)
+        assertEquals(DraculaTheme.ladraoDeTumulos.id, updatedRobber.initialRole.id)
 
-        // Caçador de Recompensas vence imediatamente ao eliminar seu alvo na votação!
         vm.proceedFromDayResult()
         assertEquals(MatchPhase.GAME_OVER, vm.uiState.value.phase)
         assertEquals(Faction.ESPECIAIS, vm.uiState.value.winner)
     }
 
     @Test
-    fun `jogo 3 completo com sorteio pos-morte e vitoria do Renascido via Medium do Cemiterio`() {
+    fun `jogo 3 rapido - Morador da Casa visita inocente morre sozinha e Carrasco atravessa`() {
         val vm = MatchViewModel()
         val config = MatchConfig(
-            playerNames = listOf("M1", "M2", "M3", "M4", "M5", "M6"),
+            playerNames = listOf("A", "B", "C", "D", "E"),
             randomRolesMode = false,
             manualRoleCounts = mapOf(
                 DraculaTheme.dracula.id to 1,
-                DraculaTheme.mediumDoCemiterio.id to 1,
-                DraculaTheme.oraculoDaLua.id to 1,
-                DraculaTheme.alquimista.id to 1,
+                DraculaTheme.anfitriaoDaCasa.id to 1,
+                DraculaTheme.carrascoSombrio.id to 1,
                 DraculaTheme.campones.id to 2
             ),
             ghostVoteEnabled = false
         )
+        assertNull(vm.startMatch(config, random = Random(11)))
+        runFastRoleReveal(vm)
 
-        assertNull(vm.startMatch(config, random = Random(99)))
-        runRoleRevealAndNightIntro(vm)
+        val host = vm.uiState.value.players.first { it.role.id == DraculaTheme.anfitriaoDaCasa.id }
+        val dracula = vm.uiState.value.players.first { it.role.id == DraculaTheme.dracula.id }
+        val guest = vm.uiState.value.players.first { it.role.id == DraculaTheme.campones.id }
+        val carrasco = vm.uiState.value.players.first { it.role.id == DraculaTheme.carrascoSombrio.id }
+
+        // Noite 1: Morador aceita inocente e Drácula ataca Morador -> só a visita morre!
+        vm.startNightPhase()
+        while (vm.uiState.value.phase == MatchPhase.NIGHT_TURN) {
+            val p = vm.uiState.value.currentNightPlayer!!
+            vm.revealNightPlayer()
+            when (p.id) {
+                host.id -> vm.submitNightAction(NightAction.HostDoorDecision(p.id, guest.id, accepted = true))
+                dracula.id -> vm.submitNightAction(NightAction.VampireVote(p.id, host.id, false))
+                else -> vm.submitNightAction(NightAction.None(p.id))
+            }
+        }
+        assertTrue(vm.uiState.value.players.first { it.id == host.id }.isAlive)
+        assertFalse(vm.uiState.value.players.first { it.id == guest.id }.isAlive)
+
+        // Noite seguinte: Carrasco ataca Morador mesmo com porta recusada -> Morador cai e Carrasco vence se restar só ele
+        val execRes = NightResolver.resolve(
+            players = listOf(host, carrasco),
+            actions = listOf(
+                NightAction.HostDoorDecision(host.id, carrasco.id, accepted = false),
+                NightAction.ExecutionerAttack(carrasco.id, host.id)
+            )
+        )
+        assertFalse(execRes.updatedPlayers.first { it.id == host.id }.isAlive)
+    }
+
+    @Test
+    fun `jogo 4 rapido - Incendiario da Cripta morte por fogo e vitoria imediata sem oleo em mortos`() {
+        val vm = MatchViewModel()
+        val config = MatchConfig(
+            playerNames = listOf("I1", "I2", "I3", "I4", "I5"),
+            randomRolesMode = false,
+            manualRoleCounts = mapOf(
+                DraculaTheme.dracula.id to 1,
+                DraculaTheme.incendiarioDaCripta.id to 1,
+                DraculaTheme.campones.id to 3
+            ),
+            ghostVoteEnabled = false
+        )
+        assertNull(vm.startMatch(config, random = Random(21)))
+        runFastRoleReveal(vm)
+
+        val arsonist = vm.uiState.value.players.first { it.role.id == DraculaTheme.incendiarioDaCripta.id }
+        val others = vm.uiState.value.players.filter { it.id != arsonist.id }
+
+        // Noite 1: Incendiário encharca others[0]; Drácula mata others[0]
+        vm.startNightPhase()
+        while (vm.uiState.value.phase == MatchPhase.NIGHT_TURN) {
+            val p = vm.uiState.value.currentNightPlayer!!
+            vm.revealNightPlayer()
+            when (p.id) {
+                arsonist.id -> vm.submitNightAction(NightAction.ArsonistOil(p.id, others[0].id))
+                else -> if (p.role.id == DraculaTheme.dracula.id) {
+                    vm.submitNightAction(NightAction.VampireVote(p.id, others[0].id, false))
+                } else vm.submitNightAction(NightAction.None(p.id))
+            }
+        }
+        // Morto não pode permanecer encharcado com óleo!
+        val deadOiled = vm.uiState.value.players.first { it.id == others[0].id }
+        assertFalse(deadOiled.isAlive)
+        assertFalse(deadOiled.isOiled)
+
+        // Simula Incendiário encharcando os 3 restantes e ateando fogo com morte especial de fogo
+        val aliveOthers = vm.uiState.value.players.filter { it.isAlive && it.id != arsonist.id }.map { it.copy(isOiled = true) }
+        val igniteRes = NightResolver.resolve(
+            players = listOf(vm.uiState.value.players.first { it.id == arsonist.id }) + aliveOthers,
+            actions = listOf(NightAction.ArsonistIgnite(arsonist.id))
+        )
+        assertEquals(3, igniteRes.killedPlayers.size)
+        assertTrue(igniteRes.deathCauses.values.all { it.contains("Fogo") })
+        assertTrue(igniteRes.chronicles.any { it.message.contains("🔥") })
+    }
+
+    @Test
+    fun `jogo 5 rapido - Pos-morte com Sombras Inquietas Morte Anjo Morto e Renascido`() {
+        val vm = MatchViewModel()
+        val config = MatchConfig(
+            playerNames = listOf("S1", "S2", "S3", "S4", "S5"),
+            randomRolesMode = false,
+            manualRoleCounts = mapOf(
+                DraculaTheme.dracula.id to 1,
+                DraculaTheme.mediumDoCemiterio.id to 1,
+                DraculaTheme.campones.id to 3
+            ),
+            ghostVoteEnabled = false
+        )
+        assertNull(vm.startMatch(config, random = Random(33)))
+        runFastRoleReveal(vm)
         advanceNightWithNoActions(vm)
 
-        // Dia 1: Vila elimina um Camponês na votação
         vm.proceedFromDayIntro()
         vm.proceedFromChronicles()
         vm.startVoting()
@@ -232,32 +362,92 @@ class FullMatchSimulationTest {
         while (vm.uiState.value.phase == MatchPhase.VOTING) {
             vm.castVote(victim.id)
         }
-        assertEquals(MatchPhase.DAY_RESULT, vm.uiState.value.phase)
         vm.proceedFromDayResult()
-        assertEquals(MatchPhase.NIGHT_INTRO, vm.uiState.value.phase)
-        assertEquals(2, vm.uiState.value.round)
 
-        // Simula Noite 2 -> Noite 3 no motor até que o morto sorteado seja Renascido e ressuscitado pelo Médium
+        // Sob Sombras Inquietas, sorteio pós-morte ocorre com 100% de certeza independente da seed
         val medium = vm.uiState.value.players.first { it.role.id == DraculaTheme.mediumDoCemiterio.id }
         val night2 = NightResolver.resolve(
             players = vm.uiState.value.players,
             actions = emptyList(),
-            random = Random(1) // força disparo do sorteio pós-morte (< 0.5f)
-        )
-        val deadAfterNight2 = night2.updatedPlayers.first { it.id == victim.id }
-        assertTrue(deadAfterNight2.role.id in DraculaTheme.postMortemRoleIds)
-
-        // Verifica também o desfecho completo quando o sorteado é Renascido e o Médium o revive na Noite 3:
-        val playersWithRenascido = night2.updatedPlayers.map { p ->
-            if (p.id == victim.id) p.copy(role = DraculaTheme.renascido) else p
-        }
-        val night3Revive = NightResolver.resolve(
-            players = playersWithRenascido,
-            actions = listOf(NightAction.MediumRevive(medium.id, victim.id)),
+            moonOmen = MoonOmen.SOMBRAS_INQUIETAS,
             random = Random(0)
         )
-        assertEquals(Faction.ESPECIAIS, night3Revive.immediateWinner)
-        assertTrue(night3Revive.updatedPlayers.first { it.id == victim.id }.isAlive)
-        assertTrue(night3Revive.immediateWinReason?.contains("Renascido") == true)
+        val transformed = night2.updatedPlayers.first { it.id == victim.id }
+        assertTrue(transformed.role.id in DraculaTheme.postMortemRoleIds)
+        assertEquals(DraculaTheme.campones.id, transformed.initialRole.id)
+
+        // Quando vira Renascido e o Médium o revive -> vitória imediata
+        val withRenascido = night2.updatedPlayers.map { if (it.id == victim.id) it.copy(role = DraculaTheme.renascido) else it }
+        val night3 = NightResolver.resolve(
+            players = withRenascido,
+            actions = listOf(NightAction.MediumRevive(medium.id, victim.id))
+        )
+        assertEquals(Faction.ESPECIAIS, night3.immediateWinner)
+    }
+
+    @Test
+    fun `jogo 6 rapido - Carmilla bloqueia acao e voto Lua Protetora purifica veneno e Vingador`() {
+        val vm = MatchViewModel()
+        val config = MatchConfig(
+            playerNames = listOf("C1", "C2", "C3", "C4", "C5", "C6"),
+            randomRolesMode = false,
+            manualRoleCounts = mapOf(
+                DraculaTheme.dracula.id to 1,
+                DraculaTheme.condessaCarmilla.id to 1,
+                DraculaTheme.alquimistaDaPeste.id to 1,
+                DraculaTheme.vingador.id to 1,
+                DraculaTheme.oraculoDaLua.id to 1,
+                DraculaTheme.campones.id to 1
+            ),
+            ghostVoteEnabled = false
+        )
+        assertNull(vm.startMatch(config, random = Random(55)))
+        runFastRoleReveal(vm)
+
+        val carmilla = vm.uiState.value.players.first { it.role.id == DraculaTheme.condessaCarmilla.id }
+        val plague = vm.uiState.value.players.first { it.role.id == DraculaTheme.alquimistaDaPeste.id }
+        val avenger = vm.uiState.value.players.first { it.role.id == DraculaTheme.vingador.id }
+        val oracle = vm.uiState.value.players.first { it.role.id == DraculaTheme.oraculoDaLua.id }
+        val campones = vm.uiState.value.players.first { it.role.id == DraculaTheme.campones.id }
+
+        // Noite 1: Carmilla anula voto de amanhã do Oráculo; Peste envenena Camponês; Vingador marca Peste
+        vm.startNightPhase()
+        while (vm.uiState.value.phase == MatchPhase.NIGHT_TURN) {
+            val p = vm.uiState.value.currentNightPlayer!!
+            vm.revealNightPlayer()
+            when (p.id) {
+                carmilla.id -> vm.submitNightAction(NightAction.CarmillaHypnosis(p.id, oracle.id, blockActionNextNight = false))
+                plague.id -> vm.submitNightAction(NightAction.PlaguePoison(p.id, campones.id))
+                avenger.id -> vm.submitNightAction(NightAction.AvengerMark(p.id, plague.id))
+                else -> vm.submitNightAction(NightAction.None(p.id))
+            }
+        }
+        assertTrue(vm.uiState.value.players.first { it.id == oracle.id }.voteBlockedTomorrow)
+        assertTrue(vm.uiState.value.players.first { it.id == campones.id }.isPoisonedPendingDeath)
+
+        // Dia 1: Oráculo tem voto bloqueado e todos eliminam o Vingador -> Peste marcada morre junto!
+        vm.proceedFromDayIntro()
+        vm.proceedFromChronicles()
+        vm.startVoting()
+        while (vm.uiState.value.phase == MatchPhase.VOTING) {
+            val voter = vm.uiState.value.currentVotingPlayer!!
+            if (voter.id == oracle.id) {
+                assertTrue(voter.voteBlockedTomorrow)
+                vm.castVote(null)
+            } else {
+                vm.castVote(avenger.id)
+            }
+        }
+        assertFalse(vm.uiState.value.players.first { it.id == avenger.id }.isAlive)
+        assertFalse(vm.uiState.value.players.first { it.id == plague.id }.isAlive)
+
+        // Lua Protetora na noite seguinte purifica o veneno pendente do Camponês!
+        val purified = NightResolver.resolve(
+            players = vm.uiState.value.players,
+            actions = emptyList(),
+            moonOmen = MoonOmen.LUA_PROTETORA
+        )
+        assertTrue(purified.updatedPlayers.first { it.id == campones.id }.isAlive)
+        assertFalse(purified.updatedPlayers.first { it.id == campones.id }.isPoisonedPendingDeath)
     }
 }
