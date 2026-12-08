@@ -37,8 +37,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AddAPhoto
@@ -404,21 +406,25 @@ fun HomeScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(padding)
-                .padding(32.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 28.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val homePulse = rememberInfiniteTransition(label = "homePulse")
             val auraScale by homePulse.animateFloat(
                 initialValue = 0.96f,
-                targetValue = 1.07f,
+                targetValue = 1.06f,
                 animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse),
                 label = "auraScale"
             )
-            Box(contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.size(164.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 Box(
                     modifier = Modifier
-                        .size((176 * auraScale).dp)
+                        .size((154 * auraScale).dp)
                         .clip(CircleShape)
                         .background(
                             Brush.radialGradient(
@@ -427,31 +433,31 @@ fun HomeScreen(
                         )
                 )
                 Image(
-                    painter = painterResource(id = R.drawable.home_castle_emblem),
-                    contentDescription = "Emblema Castelo do Drácula",
+                    painter = painterResource(id = R.drawable.home_circle_emblem),
+                    contentDescription = "Emblema Círculo das Sombras",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(156.dp)
+                        .size(136.dp)
                         .clip(CircleShape)
                         .border(2.5.dp, GoldAccent.copy(alpha = 0.85f), CircleShape)
                 )
             }
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = "Círculo das Sombras",
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = GoldAccent,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Jogo presencial · Um único celular",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.82f),
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(36.dp))
+            Spacer(modifier = Modifier.height(22.dp))
             Button(
                 onClick = onNewGameClick,
                 modifier = Modifier
