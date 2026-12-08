@@ -1,3 +1,5 @@
+﻿<p align="center"><img src="./assets/banner.svg" alt="Noite Carmesim — Gothic Social Deduction (Android)" width="100%" /></p>
+
 # Noite Carmesim
 
 > **Jogo mobile nativo de dedução social com ambientação gótica (Drácula), motor determinístico de regras e arquitetura MVVM em Kotlin + Jetpack Compose + Room.**
@@ -71,3 +73,4 @@ Consulte também o documento de design em [docs/GDD_MVP.md](./docs/GDD_MVP.md).
 ## Licença
 
 Distribuído sob a licença MIT. Veja [LICENSE](./LICENSE) para mais detalhes.
+
