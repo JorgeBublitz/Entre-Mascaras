@@ -503,7 +503,7 @@ object NightResolver {
             }
         }
 
-        // 9b. Anjo (pós-morte) — protege 1 jogador vivo contra ataques noturnos
+        // 9b. Anjo (pós-morte) — protege 1 jogador vivo contra ataques noturnos e purifica maldições
         val angelProtectedIds = mutableSetOf<Int>()
         actions.filterIsInstance<NightAction.AngelPostMortemProtect>().forEach { act ->
             val actor = mutablePlayers[act.actorId]
@@ -513,18 +513,38 @@ object NightResolver {
                     remainingUses = (actor.remainingUses ?: 1) - 1,
                     lastTargetId = target.id
                 )
+                if (target.isPoisonedPendingDeath) {
+                    mutablePlayers[target.id] = target.copy(isPoisonedPendingDeath = false)
+                }
+                if (pendingKills[target.id] == "Assassinos (Veneno da Peste)" ||
+                    pendingKills[target.id] == "Vampiros (Marca da Morte)"
+                ) {
+                    pendingKills.remove(target.id)
+                }
                 angelProtectedIds.add(target.id)
             }
         }
 
-        // 9c. Morte (pós-morte) — 1x por partida, ceifa 1 jogador vivo após sua morte
+        // 9c. Morte (pós-morte) — 1x por partida, Sentença da Morte: ceifa 1 alvo (perfurante + sela alma) e amaldiçoa um 2º alvo
+        val deathSealedIds = mutableSetOf<Int>()
         actions.filterIsInstance<NightAction.DeathPostMortemKill>().forEach { act ->
             val actor = mutablePlayers[act.actorId]
             val target = mutablePlayers[act.targetId]
             if (actor != null && !actor.isAlive && (actor.remainingUses ?: 0) > 0 && target != null && target.isAlive) {
                 mutablePlayers[actor.id] = actor.copy(remainingUses = (actor.remainingUses ?: 1) - 1)
                 if (target.id !in angelProtectedIds) {
-                    pendingKills.putIfAbsent(target.id, "Vampiros (Toque da Morte)")
+                    pendingKills[target.id] = "Vampiros (Sentença da Morte)"
+                    deathSealedIds.add(target.id)
+                }
+                val curseTarget = act.curseTargetId?.let { mutablePlayers[it] }
+                if (curseTarget != null && curseTarget.isAlive && curseTarget.id != target.id && curseTarget.id !in angelProtectedIds) {
+                    mutablePlayers[curseTarget.id] = curseTarget.copy(isPoisonedPendingDeath = true)
+                    chronicles.add(
+                        ChronicleEntry(
+                            ChronicleLevel.EVIDENCIA_PARCIAL,
+                            "Um presságio fúnebre pairou sobre alguém marcado pela Morte para a próxima madrugada."
+                        )
+                    )
                 }
             }
         }
@@ -551,8 +571,9 @@ object NightResolver {
                 )
             )
         } else {
-            // Escudeiro Leal intercepta ataques fatais ao protegido e morre no lugar
+            // Escudeiro Leal intercepta ataques fatais ao protegido e morre no lugar (exceto Sentença da Morte)
             for (protectedId in pendingKills.keys.toList()) {
+                if (protectedId in deathSealedIds) continue
                 val guardId = bodyguardTargetToGuard[protectedId] ?: continue
                 val guard = mutablePlayers[guardId]
                 if (guard != null && guard.isAlive && !pendingKills.containsKey(guardId)) {
@@ -607,6 +628,18 @@ object NightResolver {
                         )
                     }
                 }
+
+            // Vítimas ceifadas pela Sentença da Morte têm a alma selada (não podem ser ressuscitadas)
+            for (sealedId in deathSealedIds) {
+                val sealed = mutablePlayers[sealedId]
+                if (sealed != null && !sealed.isAlive) {
+                    mutablePlayers[sealedId] = sealed.copy(
+                        role = DraculaTheme.morto,
+                        remainingUses = null,
+                        roleTransitionNotice = "Sua alma foi selada pela Morte: você não pode ser ressuscitado."
+                    )
+                }
+            }
 
             // Caçador de Recompensas perde o contrato e vira Camponês se o alvo morrer à noite
             mutablePlayers.values

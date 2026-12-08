@@ -92,11 +92,14 @@ class DraculaRolesRulesTest {
         assertEquals(0, resultProtected.updatedPlayers.first { it.id == deadMorte.id }.remainingUses)
         assertEquals(1, resultProtected.updatedPlayers.first { it.id == deadAnjo.id }.remainingUses)
 
+        val alvoAmaldicoado = PlayerState(7, "Alvo3", DraculaTheme.campones, isAlive = true)
         val resultKill = NightResolver.resolve(
-            players = listOf(deadMorte, alvoCeifado),
-            actions = listOf(NightAction.DeathPostMortemKill(deadMorte.id, alvoCeifado.id))
+            players = listOf(deadMorte, alvoCeifado, alvoAmaldicoado),
+            actions = listOf(NightAction.DeathPostMortemKill(deadMorte.id, alvoCeifado.id, alvoAmaldicoado.id))
         )
         assertEquals(listOf(alvoCeifado.id), resultKill.killedPlayers.map { it.id })
+        assertEquals(DraculaTheme.morto.id, resultKill.updatedPlayers.first { it.id == alvoCeifado.id }.role.id)
+        assertTrue(resultKill.updatedPlayers.first { it.id == alvoAmaldicoado.id }.isPoisonedPendingDeath)
     }
 
     @Test

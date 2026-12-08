@@ -1015,14 +1015,16 @@ private fun NightActionScreen(
                             ) { Text("PULAR", fontWeight = FontWeight.Bold) }
                         }
                         val isDetective = role.id == DraculaTheme.detetiveDaCripta.id
-                        val confirmReady = if (isDetective) {
+                        val isMorteDouble = role.id == DraculaTheme.morte.id && targets.size >= 2
+                        val confirmReady = if (isDetective || isMorteDouble) {
                             selectedTargetId != null && selectedSecondTargetId != null
                         } else {
                             selectedTargetId != null
                         }
                         val confirmLabel = when {
-                            isDetective && !confirmReady -> "ESCOLHA 2 PESSOAS"
+                            (isDetective || isMorteDouble) && !confirmReady -> "ESCOLHA 2 PESSOAS"
                             isDetective -> "COMPARAR TIMES"
+                            isMorteDouble -> "SENTENÇA DA MORTE"
                             selectedTargetId == null -> "TOQUE EM ALGUÉM"
                             role.id in setOf(
                                 DraculaTheme.criaDeSangue.id,
@@ -1074,7 +1076,7 @@ private fun NightActionScreen(
                                     DraculaTheme.cacadorDeVampiros.id -> onSubmitAction(NightAction.VampireHunterStake(player.id, tid), null)
                                     DraculaTheme.sacerdoteDaCapela.id -> onSubmitAction(NightAction.PriestHolyWater(player.id, tid), null)
                                     DraculaTheme.guardiaoDoRelogio.id -> onSubmitAction(NightAction.ClockRewind(player.id, tid), null)
-                                    DraculaTheme.morte.id -> onSubmitAction(NightAction.DeathPostMortemKill(player.id, tid), null)
+                                    DraculaTheme.morte.id -> onSubmitAction(NightAction.DeathPostMortemKill(player.id, tid, selectedSecondTargetId), null)
                                     DraculaTheme.anjo.id -> onSubmitAction(NightAction.AngelPostMortemProtect(player.id, tid), null)
                                     DraculaTheme.vingador.id -> onSubmitAction(NightAction.AvengerMark(player.id, tid), null)
                                     DraculaTheme.ladraoDeTumulos.id -> onSubmitAction(NightAction.GraveRobberMark(player.id, tid), null)
@@ -1394,7 +1396,7 @@ private fun NightActionScreen(
                             photoUri = target.photoUri,
                             selected = isSelected,
                             onClick = {
-                                if (role.id == DraculaTheme.detetiveDaCripta.id) {
+                                if (role.id == DraculaTheme.detetiveDaCripta.id || (role.id == DraculaTheme.morte.id && targets.size >= 2)) {
                                     when {
                                         selectedTargetId == target.id -> selectedTargetId = null
                                         selectedSecondTargetId == target.id -> selectedSecondTargetId = null
@@ -2230,8 +2232,13 @@ fun GameOverScreen(
             }
 
             items(state.players) { p ->
-                val won = p.role.faction == state.winner
+                val won = p.role.id != DraculaTheme.morto.id && p.role.faction == state.winner
                 val deathCause = state.deathCauses[p.id]
+                val roleLabel = if (p.initialRole.id != p.role.id) {
+                    "${p.initialRole.name} → ${p.role.name} (${p.role.faction.displayName})"
+                } else {
+                    "${p.role.name} (${p.role.faction.displayName})"
+                }
                 Card(colors = CardDefaults.cardColors(containerColor = ClipIndigoLight)) {
                     Row(
                         modifier = Modifier
@@ -2254,7 +2261,7 @@ fun GameOverScreen(
                                 color = if (won) GoldAccent else Color.White
                             )
                             Text(
-                                text = "${p.role.name} (${p.role.faction.displayName})",
+                                text = roleLabel,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFCBD5E1)
                             )

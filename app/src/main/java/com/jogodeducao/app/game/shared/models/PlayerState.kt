@@ -7,6 +7,7 @@ data class PlayerState(
     val id: Int,
     val name: String,
     val role: RoleDefinition,
+    val initialRole: RoleDefinition = role,
     val photoUri: String? = null,
     val isAlive: Boolean = true,
     val remainingUses: Int? = role.maxUses,

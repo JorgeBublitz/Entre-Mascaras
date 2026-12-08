@@ -7,8 +7,7 @@ import com.jogodeducao.app.game.themes.ThemeContract
 
 /**
  * Tema oficial do MVP: Vila próxima ao Castelo do Drácula.
- * Contém 28 classes organizadas nos 4 times (Vampiros, Vila, Assassinos e Especiais),
- * com descrições simples e diretas para leitura rápida no celular.
+ * Contém 32 classes iniciais + 4 classes pós-morte organizadas nos 4 times.
  */
 object DraculaTheme : ThemeContract {
     override val id: String = "vila-castelo-dracula"
@@ -28,9 +27,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 30,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Você é o chefe dos vampiros. Toda noite escolhe alguém para matar (ou 1x pode transformar em vampiro).",
-        ruleNotes = "Máximo de 1 por partida. À noite, você e os outros vampiros escolhem quem matar. " +
-            "Uma vez por partida, se houver menos de 3 vampiros no jogo, você pode ligar a opção de transformar o alvo em Cria de Sangue em vez de matá-lo."
+        summary = "Senhor dos Vampiros. A cada noite, conduz o ataque do clã para eliminar um alvo — ou converte uma vítima em Cria de Sangue.",
+        ruleNotes = "Máximo de 1 por partida. A conversão em Cria de Sangue é aleatória por partida (0 ou 1 uso) e respeita o limite máximo de 3 Vampiros."
     )
 
     val criaDeSangue = RoleDefinition(
@@ -42,9 +40,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 30,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Você é aliado do Drácula. Toda noite vota em quem os vampiros vão matar.",
-        ruleNotes = "Até 2 por partida. Você sabe quem são os outros vampiros. " +
-            "De dia, finja ser da vila para não ser descoberto. Se o Drácula morrer, você continua matando à noite."
+        summary = "Servo fiel do Drácula. Participa da caçada noturna votando no próximo alvo do clã.",
+        ruleNotes = "Até 2 por partida. Conhece os demais Vampiros desde o início. Caso o Drácula seja eliminado, você assume a execução dos ataques noturnos."
     )
 
     // ==================== TIME 2: ASSASSINOS (INDEPENDENTES) ====================
@@ -58,9 +55,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 28,
         canTargetSelf = false,
         canRepeatTargetConsecutively = false,
-        summary = "Você joga sozinho e vence se for o último vivo. Toda noite mata alguém (ignora o Alquimista).",
-        ruleNotes = "Não é aliado dos vampiros! Toda noite você escolhe 1 pessoa para matar (não pode escolher a mesma duas noites seguidas). " +
-            "Seu ataque atravessa a proteção do Alquimista, mas pode ser bloqueado por Ilusionista, Bruxa ou Guardião do Relógio."
+        summary = "Assassino solitário cuja lâmina ignora a proteção do Alquimista. Vence se eliminar todos os rivais.",
+        ruleNotes = "Não é aliado dos Vampiros. Ataca todas as noites, mas não pode escolher o mesmo alvo duas vezes seguidas. Seu golpe atravessa o Alquimista, porém é barrado por Ilusionista, Escudeiro Leal, Bruxa ou Guardião do Relógio."
     )
 
     val licantropo = RoleDefinition(
@@ -72,8 +68,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 32,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Você joga sozinho e vence se for o último vivo. Toda noite mata alguém e sobrevive ao 1º golpe fatal.",
-        ruleNotes = "Não é aliado dos vampiros! Sua Pele Espessa absorve o primeiro ataque letal (dos Vampiros, Água Consagrada ou Poção da Morte)."
+        summary = "Predador solitário com pele blindada que resiste ao primeiro ataque letal. Vence se for o último sobrevivente.",
+        ruleNotes = "Não é aliado dos Vampiros. Sua Armadura Natural absorve automaticamente o primeiro golpe fatal (ataque dos Vampiros, Água Consagrada ou Poção da Morte)."
     )
 
     // ==================== TIME 3: VILA ====================
@@ -88,8 +84,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 5,
         canTargetSelf = false,
         canRepeatTargetConsecutively = false,
-        summary = "2x por partida, impede na hora que um jogador use qualquer poder naquela mesma noite.",
-        ruleNotes = "Age antes de todos à noite (prioridade máxima). Quem você silenciar perde a ação desta noite."
+        summary = "2x por partida, silencia um jogador antes que ele aja, anulando qualquer habilidade dele naquela noite.",
+        ruleNotes = "Age com prioridade máxima (antes de todos). O alvo silenciado perde sua ação noturna na mesma noite sem saber quem o bloqueou."
     )
 
     val alquimista = RoleDefinition(
@@ -101,8 +97,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 10,
         canTargetSelf = true,
         canRepeatTargetConsecutively = false,
-        summary = "Toda noite você protege 1 pessoa contra ataques dos vampiros e cura veneno da Peste (não pode repetir seguida).",
-        ruleNotes = "Pode proteger você mesmo ou outro jogador. Salva contra ataques/conversões dos Vampiros e limpa veneno da Peste."
+        summary = "Guardião da Vila. Protege 1 jogador por noite contra Vampiros e purifica venenos letais.",
+        ruleNotes = "Pode proteger a si mesmo, mas não pode repetir o mesmo alvo em noites seguidas. Salva contra ataques/conversões dos Vampiros e cura o veneno da Peste e a Marca da Morte."
     )
 
     val ilusionista = RoleDefinition(
@@ -115,8 +111,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 15,
         canTargetSelf = true,
         canRepeatTargetConsecutively = false,
-        summary = "Toda noite cria um Escudo Ilusório em 1 pessoa. 1x por partida, pode usar o Espelho Ilusório que reflete o ataque no agressor!",
-        ruleNotes = "Escudo Ilusório protege contra ataques toda noite (sem repetir seguido). O Espelho Ilusório (1 uso) protege e faz o atacante morrer no lugar."
+        summary = "Ergue um Escudo Ilusório toda noite. 1x por partida, ativa o Espelho Ilusório para refletir o ataque no agressor.",
+        ruleNotes = "O Escudo Ilusório bloqueia ataques todas as noites (sem repetir alvo seguido). O Espelho Ilusório (1 uso) reflete o golpe letal diretamente contra quem atacou o protegido."
     )
 
     val cacadorDeReliquias = RoleDefinition(
@@ -129,8 +125,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 25,
         canTargetSelf = false,
         canRepeatTargetConsecutively = false,
-        summary = "Uma vez por partida, testa um suspeito: se ele for Vampiro ou Assassino, ele morre. Se errar, você morre!",
-        ruleNotes = "Uso único na partida (pode pular para guardar). Use apenas quando tiver certeza, pois se acertar alguém da Vila ou Especial, você morre no lugar."
+        summary = "1x por partida, julga um suspeito com uma relíquia: se for Vampiro ou Assassino, ele cai; se for inocente, você morre.",
+        ruleNotes = "Uso único na partida (pode pular para guardar). Ideal para o meio/fim de jogo quando houver forte convicção contra um suspeito."
     )
 
     val cacadorDeVampiros = RoleDefinition(
@@ -143,9 +139,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 26,
         canTargetSelf = false,
         canRepeatTargetConsecutively = false,
-        summary = "Você tem 2 estacas. Pode matar qualquer pessoa (mesmo protegida), mas todos descobrem quem você é.",
-        ruleNotes = "Tem 2 estacas na partida (máximo 1 por noite). Mata qualquer alvo escolhido, ignorando Alquimista e Ilusionista. " +
-            "Sempre que usar uma estaca, a vila descobre sua identidade ao amanhecer."
+        summary = "Possui 2 estacas perfurantes capazes de eliminar qualquer alvo, mas revela sua identidade à vila ao atacar.",
+        ruleNotes = "Máximo de 1 estaca por noite. Ignora proteções do Alquimista e do Ilusionista. Sempre que dispara, seu nome é anunciado nas Crônicas do amanhecer."
     )
 
     val bruxaDoGrimorio = RoleDefinition(
@@ -158,9 +153,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 35,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Você tem 1 Poção da Vida (salva todos dos ataques dos Vampiros na noite) e 1 Poção da Morte (mata 1 pessoa).",
-        ruleNotes = "A Poção da Vida salva TODAS as vítimas atacadas pelos Vampiros nesta noite (não salva contra Assassinos). " +
-            "A Poção da Morte permite escolher 1 pessoa para eliminar. Cada poção só pode ser usada 1 vez na partida."
+        summary = "Domina 1 Poção da Vida (salva todas as vítimas dos Vampiros na noite) e 1 Poção da Morte (elimina 1 alvo).",
+        ruleNotes = "Cada poção possui 1 uso único. A Poção da Vida anula todos os ataques dos Vampiros naquela madrugada (não bloqueia Assassinos). A Poção da Morte executa qualquer jogador vivo."
     )
 
     val guardiaoDoRelogio = RoleDefinition(
@@ -173,8 +167,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 40,
         canTargetSelf = true,
         canRepeatTargetConsecutively = false,
-        summary = "Uma vez por partida, escolha 1 pessoa para voltar o tempo e impedir a morte ou transformação dela nesta noite.",
-        ruleNotes = "Uso único na partida. Você escolhe qual jogador proteger com a reversão do tempo: se ele for morto ou transformado hoje, o golpe é anulado."
+        summary = "1x por partida, retrocede o tempo de 1 jogador para reverter qualquer morte ou conversão sofrida naquela noite.",
+        ruleNotes = "Uso único na partida. Se o alvo protegido for assassinado ou convertido pelos Vampiros nesta noite, o tempo é restaurado e o golpe é anulado."
     )
 
     val vultoDasMascaras = RoleDefinition(
@@ -186,8 +180,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 48,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Você é da Vila e aparece como aliado para Vampiros ou Assassinos (sem saber qual!). A cada 2 noites vê a classe de alguém.",
-        ruleNotes = "Mímico único da Vila: os vilões te veem na lista de aliados (com fogo amigo ativado nos Vampiros), mas nem você nem eles sabem quem é infiltrado. Nos turnos pares (Noite 2, 4, 6...) investiga 1 pessoa."
+        summary = "Infiltrado da Vila que surge como aliado na lista dos vilões. Nas noites pares, investiga a classe de 1 jogador.",
+        ruleNotes = "Os Vampiros ou Assassinos o enxergam como aliado (ativando fogo amigo nos Vampiros), sem que ninguém saiba quem é o infiltrado. Age para investigar apenas nas noites pares (2ª, 4ª, 6ª...)."
     )
 
     val vingador = RoleDefinition(
@@ -199,8 +193,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 55,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Toda noite você marca 1 pessoa. Se você morrer, essa pessoa morre junto com você!",
-        ruleNotes = "Você escolhe um alvo de vingança toda noite (pode trocar ou manter). Se você for morto à noite ou eliminado na votação do dia, a última pessoa marcada cai junto."
+        summary = "Marca 1 alvo todas as noites. Caso você seja eliminado de dia ou à noite, o alvo marcado morre junto.",
+        ruleNotes = "Você pode manter ou trocar o alvo marcado a cada noite. Ao morrer por ataque noturno ou linchamento, sua última marcação é arrastada com você."
     )
 
     val anfitriaoDaCasa = RoleDefinition(
@@ -212,8 +206,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 20,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Toda noite alguém bate à sua porta. Se aceitar um Vampiro, você morre; se aceitar um não-vampiro, fica seguro na casa!",
-        ruleNotes = "Vampiros só entram se forem convidados! Se você aceitar a entrada e o visitante for Vampiro, você morre. Se não for Vampiro, você fica protegido contra qualquer ataque nesta noite. Se recusar, nada acontece."
+        summary = "Todas as noites, um visitante bate à sua porta: acolher um não-vampiro garante abrigo; acolher um Vampiro é fatal.",
+        ruleNotes = "Vampiros só entram se convidados. Ao aceitar a visita de um inocente ou Assassino, você fica protegido contra ataques naquela noite; se o visitante for Vampiro, você morre."
     )
 
     val forjadorDeAlmas = RoleDefinition(
@@ -226,8 +220,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 45,
         canTargetSelf = false,
         canRepeatTargetConsecutively = false,
-        summary = "Uma vez por partida, escolhe um jogador morto para descobrir qual time matou ele.",
-        ruleNotes = "Só pode ser usado depois que alguém já morreu. Mostra na hora para você se a pessoa morreu pelos Vampiros, Assassinos ou Vila."
+        summary = "1x por partida, consulta o espírito de um jogador morto para revelar qual facção causou a morte dele.",
+        ruleNotes = "Disponível apenas após a primeira morte na partida. Informa em segredo se a vítima foi eliminada pelos Vampiros, Assassinos ou pela própria Vila."
     )
 
     val oraculoDaLua = RoleDefinition(
@@ -239,8 +233,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 50,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Toda noite você escolhe 1 pessoa e descobre na hora qual é a classe dela.",
-        ruleNotes = "Age toda noite. Só você vê a resposta na tela; durante o dia, decida se conta para o grupo ou se esconde a informação."
+        summary = "Vidente da Vila. Todas as noites investiga 1 jogador vivo para revelar a classe exata dele.",
+        ruleNotes = "A resposta é exibida apenas para você. Use a informação com cautela durante o debate para não virar alvo imediato dos vilões."
     )
 
     val campones = RoleDefinition(
@@ -250,8 +244,8 @@ object DraculaTheme : ThemeContract {
         maxPerMatch = null,
         timing = ActionTiming.PASSIVO,
         nightPriority = 99,
-        summary = "Você não tem poder à noite. De dia, converse com todos e vote em quem acha suspeito.",
-        ruleNotes = "Preste atenção em quem se contradiz na discussão e ajude a vila a eliminar Vampiros e Assassinos."
+        summary = "Cidadão atento da Vila, sem habilidades noturnas. Sua força está na leitura social e no voto durante o dia.",
+        ruleNotes = "Observe contradições, proteja os investigadores e ajude a Vila a identificar Vampiros e Assassinos."
     )
 
     // ==================== TIME 4: ESPECIAIS ====================
@@ -263,8 +257,8 @@ object DraculaTheme : ThemeContract {
         maxPerMatch = 1,
         timing = ActionTiming.PASSIVO,
         nightPriority = 99,
-        summary = "Você vence sozinho se convencer a vila a votar em você e te eliminar durante o dia!",
-        ruleNotes = "Não age à noite. Finja ser suspeito (mas sem exagero!) para ser eliminado na votação do dia e ganhar a partida na hora."
+        summary = "Joga por conta própria e vence imediatamente se convencer a Vila a eliminá-lo na votação do dia.",
+        ruleNotes = "Não possui ação noturna. Plante dúvidas na medida certa para atrair votos durante o dia sem parecer óbvio demais."
     )
 
     val condessaCarmilla = RoleDefinition(
@@ -318,8 +312,8 @@ object DraculaTheme : ThemeContract {
         maxPerMatch = 1,
         timing = ActionTiming.NOTURNO_TODA_NOITE,
         nightPriority = 34,
-        summary = "Escolhe entre encharcar 1 jogador com óleo ou ateiar fogo para eliminar todos os marcados de uma vez.",
-        ruleNotes = "Você vence sozinho se for o último sobrevivente da vila."
+        summary = "Escolhe entre encharcar 1 jogador vivo com óleo ou atear fogo para incinerar todos os alvos marcados de uma só vez.",
+        ruleNotes = "Você joga sozinho e vence se for o último sobrevivente da partida. O fogo ignora proteções comuns."
     )
 
     val cacadorDeRecompensas = RoleDefinition(
@@ -404,8 +398,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 29,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "2x por partida, durante a votação, aposta a classe exata de 1 jogador: se acertar, o alvo morre na votação; se errar, você morre na hora entregando sua identidade!",
-        ruleNotes = "Joga pelos Assassinos. Na votação, puna quem revelar a classe na discussão — mas se errar o palpite, seu tiro entrega você na hora."
+        summary = "2x por partida, durante a votação, arrisca adivinhar a classe exata de um jogador: se acertar, o alvo cai na hora; se errar, você morre exposto.",
+        ruleNotes = "Aliado dos Assassinos. Não age à noite: durante a votação, toque em um suspeito e use o Disparo da Sombra para punir quem revelou sua função."
     )
 
     val escudeiroLeal = RoleDefinition(
@@ -442,8 +436,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 50,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Pós-morte (Vampiros): sorteada para um jogador morto. Acorda 1 única vez à noite para ceifar 1 jogador vivo e some da lista de ressurreição!",
-        ruleNotes = "Não é sorteada no início da partida. Se houver quem possa reviver na partida, um morto pode receber esta classe à noite, independente da sua classe anterior."
+        summary = "Pós-morte (Vampiros): sorteada no além. Acorda 1x à noite para lançar a Sentença da Morte em 2 jogadores vivos!",
+        ruleNotes = "1º alvo: morre na mesma noite (ignora proteções dos vivos e sela a alma contra o Médium; só o Anjo salva). 2º alvo: recebe a Marca da Morte e morre na noite seguinte se não for curado pelo Alquimista ou protegido pelo Anjo."
     )
 
     val anjo = RoleDefinition(

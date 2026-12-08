@@ -574,16 +574,72 @@ class MatchViewModel : ViewModel() {
         val topCandidates = weightedCounts.filterValues { it == maxVotes }.keys
 
         if (topCandidates.size > 1) {
-            // Regra confirmada: empate = ninguém é eliminado
-            val transitionedPlayers = applyDayDeathTransitions(state.players, lynchedId = null)
-            _uiState.update {
-                it.copy(
-                    players = transitionedPlayers,
-                    votesCast = votes,
-                    lastLynchedPlayer = null,
-                    dayResultMessage = "Houve empate na votação ($maxVotes votos). Ninguém foi eliminado pela urna.$sniperMsg",
-                    phase = MatchPhase.DAY_RESULT
-                )
+            // Eventos de desempate aleatórios na vila
+            val tiedIds = topCandidates.toList()
+            val mayor = state.players.find { it.isAlive && it.role.id == DraculaTheme.burgomestre.id }
+            val mayorPick = mayor?.let { votes[it.id] }?.takeIf { it in tiedIds }
+            val tieEvent = kotlin.random.Random.nextInt(4)
+            when {
+                tieEvent == 1 || (tieEvent == 3 && mayorPick != null) -> {
+                    val chosenId = if (tieEvent == 3 && mayorPick != null) mayorPick else tiedIds.random()
+                    var updatedPlayers = state.players.map {
+                        if (it.id == chosenId) it.copy(isAlive = false) else it
+                    }
+                    val lynched = updatedPlayers.first { it.id == chosenId }
+                    var extraRevengeMsg = ""
+                    if (lynched.role.id == DraculaTheme.vingador.id && lynched.avengerTargetId != null) {
+                        val revengeTarget = updatedPlayers.find { it.id == lynched.avengerTargetId && it.isAlive }
+                        if (revengeTarget != null) {
+                            updatedPlayers = updatedPlayers.map {
+                                if (it.id == revengeTarget.id) it.copy(isAlive = false) else it
+                            }
+                            extraRevengeMsg = "\nPela vingança do Vingador, ${revengeTarget.name} também foi eliminado(a)!"
+                        }
+                    }
+                    updatedPlayers = applyDayDeathTransitions(updatedPlayers, lynchedId = lynched.id)
+                    val reason = if (tieEvent == 3 && mayorPick != null) {
+                        "Empate ($maxVotes votos) — Desempate do Burgomestre! ${lynched.name} foi eliminado(a).$extraRevengeMsg$sniperMsg"
+                    } else {
+                        "Empate ($maxVotes votos) — Roleta das Sombras! O destino escolheu ${lynched.name} para ser eliminado(a).$extraRevengeMsg$sniperMsg"
+                    }
+                    _uiState.update {
+                        it.copy(
+                            players = updatedPlayers,
+                            votesCast = votes,
+                            lastLynchedPlayer = lynched,
+                            dayResultMessage = reason,
+                            phase = MatchPhase.DAY_RESULT
+                        )
+                    }
+                }
+                tieEvent == 2 -> {
+                    val silencedPlayers = state.players.map { p ->
+                        if (p.id in tiedIds && p.isAlive) p.copy(actionBlockedThisNight = true) else p
+                    }
+                    val transitionedPlayers = applyDayDeathTransitions(silencedPlayers, lynchedId = null)
+                    val tiedNames = tiedIds.mapNotNull { playersById[it]?.name }.joinToString(", ")
+                    _uiState.update {
+                        it.copy(
+                            players = transitionedPlayers,
+                            votesCast = votes,
+                            lastLynchedPlayer = null,
+                            dayResultMessage = "Empate ($maxVotes votos) — Julgamento do Silêncio! Ninguém morreu, mas $tiedNames perderam o poder nesta noite.$sniperMsg",
+                            phase = MatchPhase.DAY_RESULT
+                        )
+                    }
+                }
+                else -> {
+                    val transitionedPlayers = applyDayDeathTransitions(state.players, lynchedId = null)
+                    _uiState.update {
+                        it.copy(
+                            players = transitionedPlayers,
+                            votesCast = votes,
+                            lastLynchedPlayer = null,
+                            dayResultMessage = "Houve empate na votação ($maxVotes votos). A vila absolveu os empatados e ninguém foi eliminado.$sniperMsg",
+                            phase = MatchPhase.DAY_RESULT
+                        )
+                    }
+                }
             }
             return
         }

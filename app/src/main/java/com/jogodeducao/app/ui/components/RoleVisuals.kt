@@ -135,7 +135,7 @@ object RoleVisuals {
         DraculaTheme.detetiveDaCripta.id -> "Escolha 2 jogadores vivos para comparar se pertencem ao mesmo time:"
         DraculaTheme.adivinhoSombrio.id -> "Seu poder acontece durante a votação! Volte a dormir."
         DraculaTheme.escudeiroLeal.id -> "Escolha 1 jogador para escoltar (se ele for atacado hoje, você morre no lugar):"
-        DraculaTheme.morte.id -> "Você caiu, mas a Morte cobra seu tributo (1x): escolha 1 jogador vivo para ceifar nesta noite:"
+        DraculaTheme.morte.id -> "Sentença da Morte (1x): escolha 2 vivos — o 1º morre na hora e o 2º fica amaldiçoado para a próxima noite:"
         DraculaTheme.anjo.id -> "Do além, proteja 1 jogador vivo contra todos os ataques desta noite:"
         DraculaTheme.renascido.id -> "Se você morrer e for ressuscitado pelo Médium do Cemitério, você vence imediatamente!"
         DraculaTheme.morto.id -> "Você se tornou Morto: não possui poderes e não pode ser ressuscitado."
@@ -231,13 +231,42 @@ fun RoleDetailDialog(
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = role.summary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.92f),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
-                    )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = role.summary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.94f),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (role.ruleNotes.isNotBlank()) {
+                            Surface(
+                                color = ClipIndigoLight.copy(alpha = 0.6f),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = "DETALHES & REGRAS",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = GoldAccent,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Text(
+                                        text = role.ruleNotes,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White.copy(alpha = 0.88f)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
