@@ -706,9 +706,21 @@ private fun NightActionScreen(
     val isRobberDone = role.id == DraculaTheme.ladraoDeTumulos.id && (state.round > 1 || (player.remainingUses ?: 0) <= 0)
     val isPostMortemAlive = (role.id == DraculaTheme.morte.id || role.id == DraculaTheme.anjo.id) && player.isAlive
     val oiledCount = state.players.count { it.isAlive && it.isOiled }
-    val doorVisitor = remember(player.id, state.round) {
+    val doorVisitor = remember(player.id, state.round, state.pendingNightActions.size) {
         if (role.id == DraculaTheme.anfitriaoDaCasa.id) {
-            state.players.filter { it.isAlive && it.id != player.id }.randomOrNull()
+            val directAttackerId = state.pendingNightActions.firstNotNullOfOrNull { act ->
+                when (act) {
+                    is NightAction.VampireVote -> if (act.targetId == player.id) act.actorId else null
+                    is NightAction.AssassinAttack -> if (act.targetId == player.id) act.actorId else null
+                    is NightAction.PlaguePoison -> if (act.targetId == player.id) act.actorId else null
+                    else -> null
+                }
+            }
+            if (directAttackerId != null) {
+                state.players.find { it.isAlive && it.id == directAttackerId }
+            } else {
+                state.players.filter { it.isAlive && it.id != player.id }.randomOrNull()
+            }
         } else null
     }
 

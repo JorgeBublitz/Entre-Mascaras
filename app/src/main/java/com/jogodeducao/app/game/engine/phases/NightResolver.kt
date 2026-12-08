@@ -132,6 +132,7 @@ object NightResolver {
         var hostSafePlayerId: Int? = null
         val hostDecision = actions.filterIsInstance<NightAction.HostDoorDecision>()
             .firstOrNull { it.actorId !in blockedActors }
+        val hostRefusedId: Int? = if (hostDecision != null && !hostDecision.accepted) hostDecision.actorId else null
 
         // 3c. Condessa Carmilla (prioridade 22) — hipnotiza (voto amanhã ou bloqueio na próxima noite)
         actions.filterIsInstance<NightAction.CarmillaHypnosis>()
@@ -156,12 +157,10 @@ object NightResolver {
 
         if (hostDecision != null && hostDecision.accepted) {
             val visitor = mutablePlayers[hostDecision.visitorId]
-            if (visitor != null && visitor.role.faction == Faction.VAMPIROS) {
-                // Convidou um vampiro para entrar: o morador morre
-                pendingKills[hostDecision.actorId] = "Vampiros (Convidou à casa)"
-            } else {
-                // Aceitou um não-vampiro: fica seguro dentro da casa contra ataques nesta noite
-                hostSafePlayerId = hostDecision.actorId
+            when (visitor?.role?.faction) {
+                Faction.VAMPIROS -> pendingKills[hostDecision.actorId] = "Vampiros (Convidou à casa)"
+                Faction.ASSASSINOS -> pendingKills[hostDecision.actorId] = "Assassinos (Convidou à casa)"
+                else -> hostSafePlayerId = hostDecision.actorId
             }
         }
 
@@ -250,8 +249,8 @@ object NightResolver {
             val target = mutablePlayers[act.targetId] ?: continue
             if (!target.isAlive) continue
 
-            if (target.id == gargoyleProtectedId) {
-                // Protegido pela Gárgula de Pedra contra Assassinos
+            if (target.id == gargoyleProtectedId || target.id == hostRefusedId) {
+                // Protegido pela Gárgula ou porta recusada do Morador da Casa
             } else if (moonOmen == MoonOmen.LUA_CARMESIM && target.id == alchemistProtectedId) {
                 // Sob Lua Carmesim, o Alquimista protege contra TODOS os ataques
             } else if (target.id == illusionProtectedId || target.id == hostSafePlayerId) {
@@ -303,7 +302,7 @@ object NightResolver {
             val actor = mutablePlayers[act.actorId] ?: continue
             mutablePlayers[actor.id] = actor.copy(lastTargetId = act.targetId)
             val target = mutablePlayers[act.targetId] ?: continue
-            if (target.isAlive && target.id != gargoyleProtectedId) {
+            if (target.isAlive && target.id != gargoyleProtectedId && target.id != hostRefusedId) {
                 mutablePlayers[target.id] = target.copy(isPoisonedPendingDeath = true)
             }
         }
@@ -327,8 +326,8 @@ object NightResolver {
             val wantsConvert = draculaVote?.convertInsteadOfKill == true
 
             if (topTargetId != null) {
-                if (topTargetId == alchemistProtectedId || topTargetId == hostSafePlayerId) {
-                    // Protegido pelo Alquimista ou seguro dentro da casa
+                if (topTargetId == alchemistProtectedId || topTargetId == hostSafePlayerId || topTargetId == hostRefusedId) {
+                    // Protegido pelo Alquimista, seguro dentro da casa ou recusou a entrada na porta
                 } else if (topTargetId == illusionProtectedId) {
                     illusionTriggered = true
                     if (illusionMirrorActive) {

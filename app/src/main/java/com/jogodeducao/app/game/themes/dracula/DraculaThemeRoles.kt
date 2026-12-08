@@ -55,8 +55,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 28,
         canTargetSelf = false,
         canRepeatTargetConsecutively = false,
-        summary = "Assassino solitário cuja lâmina ignora a proteção do Alquimista. Vence se eliminar todos os rivais.",
-        ruleNotes = "Não é aliado dos Vampiros. Ataca todas as noites, mas não pode escolher o mesmo alvo duas vezes seguidas. Seu golpe atravessa o Alquimista, porém é barrado por Ilusionista, Escudeiro Leal, Bruxa ou Guardião do Relógio."
+        summary = "Assassino solitário cuja lâmina ignora a proteção do Alquimista. Vence como último sobrevivente.",
+        ruleNotes = "Vitória individual (não é aliado dos Vampiros). Ataca todas as noites sem repetir alvo seguido; ignora o Alquimista, mas é barrado por Ilusionista, Escudeiro Leal, Bruxa ou Guardião do Relógio."
     )
 
     val licantropo = RoleDefinition(
@@ -68,8 +68,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 32,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Predador solitário com pele blindada que resiste ao primeiro ataque letal. Vence se for o último sobrevivente.",
-        ruleNotes = "Não é aliado dos Vampiros. Sua Armadura Natural absorve automaticamente o primeiro golpe fatal (ataque dos Vampiros, Água Consagrada ou Poção da Morte)."
+        summary = "Predador solitário com pele blindada que resiste ao primeiro ataque letal. Vence como último sobrevivente.",
+        ruleNotes = "Vitória individual (não é aliado dos Vampiros). Sua Armadura Natural absorve automaticamente o primeiro golpe fatal (ataque dos Vampiros, Água Consagrada ou Poção da Morte)."
     )
 
     // ==================== TIME 3: VILA ====================
@@ -206,8 +206,8 @@ object DraculaTheme : ThemeContract {
         nightPriority = 20,
         canTargetSelf = false,
         canRepeatTargetConsecutively = true,
-        summary = "Todas as noites, um visitante bate à sua porta: acolher um não-vampiro garante abrigo; acolher um Vampiro é fatal.",
-        ruleNotes = "Vampiros só entram se convidados. Ao aceitar a visita de um inocente ou Assassino, você fica protegido contra ataques naquela noite; se o visitante for Vampiro, você morre."
+        summary = "Todas as noites, um visitante bate à sua porta: acolher um inocente garante abrigo; acolher Vampiro ou Assassino é fatal.",
+        ruleNotes = "Se Vampiros ou Assassinos (exceto Carrasco Sombrio) tentarem atacá-lo à noite, eles batem diretamente à sua porta em vez do sorteio. Recusar bloqueia o ataque; aceitar é fatal. Apenas o Carrasco Sombrio ignora sua recusa."
     )
 
     val forjadorDeAlmas = RoleDefinition(

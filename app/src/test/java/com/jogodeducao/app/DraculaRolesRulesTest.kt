@@ -140,4 +140,41 @@ class DraculaRolesRulesTest {
         )
         assertFalse(reviveMortoResult.updatedPlayers.first { it.id == deadMorto.id }.isAlive)
     }
+
+    @Test
+    fun `morador da casa bloqueia vampiro e assassino ao recusar mas carrasco quebra a regra e assassinos vencem juntos`() {
+        val host = PlayerState(1, "Morador", DraculaTheme.anfitriaoDaCasa, isAlive = true)
+        val vamp = PlayerState(2, "Dracula", DraculaTheme.dracula, isAlive = true)
+        val ceifador = PlayerState(3, "Ceifador", DraculaTheme.ceifador, isAlive = true)
+        val carrasco = PlayerState(4, "Carrasco", DraculaTheme.carrascoSombrio, isAlive = true)
+
+        // Recusar bloqueia Vampiro e Ceifador
+        val refusedResult = NightResolver.resolve(
+            players = listOf(host, vamp, ceifador),
+            actions = listOf(
+                NightAction.VampireVote(vamp.id, host.id, false),
+                NightAction.AssassinAttack(ceifador.id, host.id),
+                NightAction.HostDoorDecision(host.id, vamp.id, accepted = false)
+            )
+        )
+        assertTrue(refusedResult.killedPlayers.isEmpty())
+
+        // Carrasco Sombrio ignora recusa e mata o Morador
+        val executionerResult = NightResolver.resolve(
+            players = listOf(host, carrasco),
+            actions = listOf(
+                NightAction.ExecutionerAttack(carrasco.id, host.id),
+                NightAction.HostDoorDecision(host.id, carrasco.id, accepted = false)
+            )
+        )
+        assertEquals(listOf(host.id), executionerResult.killedPlayers.map { it.id })
+
+        // Assassinos têm vitórias únicas/individuais (vence apenas quando sobra 1 único sobrevivente)
+        val notYetSolo = com.jogodeducao.app.game.engine.victory.VictoryChecker.checkGeneralVictory(
+            listOf(ceifador, carrasco, PlayerState(5, "Campones", DraculaTheme.campones, isAlive = true))
+        )
+        assertEquals(null, notYetSolo)
+        val soloWin = com.jogodeducao.app.game.engine.victory.VictoryChecker.checkGeneralVictory(listOf(ceifador))
+        assertEquals(Faction.ASSASSINOS, soloWin?.winner)
+    }
 }

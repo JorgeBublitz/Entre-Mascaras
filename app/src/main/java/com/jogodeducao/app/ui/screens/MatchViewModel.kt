@@ -205,6 +205,9 @@ class MatchViewModel : ViewModel() {
                     val mediumAllowed = p.role.id != DraculaTheme.mediumDoCemiterio.id ||
                         (state.round >= 3 && state.round % 2 == 1 && anyRevivableDead)
                     (!isPostMortemOnly && hasNightPower && hasUses && soulForgeAllowed && mediumAllowed) || p.roleTransitionNotice != null
+                }.sortedBy {
+                    // Morador da Casa age após Vampiros e Assassinos para refletir quem realmente bateu à porta
+                    if (it.role.id == DraculaTheme.anfitriaoDaCasa.id) 1 else 0
                 }.map { it.id }
                 val deadPostMortemQueue = state.players.filter { p ->
                     !p.isAlive &&
