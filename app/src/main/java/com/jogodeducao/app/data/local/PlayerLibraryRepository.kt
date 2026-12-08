@@ -10,9 +10,11 @@ import kotlinx.coroutines.flow.Flow
 class PlayerLibraryRepository(private val context: Context) {
 
     private val dao = AppDatabase.getInstance(context).savedPlayerDao()
+    private val historyDao = AppDatabase.getInstance(context).matchHistoryDao()
     private val prefs = context.getSharedPreferences("player_library_prefs", Context.MODE_PRIVATE)
 
     val playersFlow: Flow<List<SavedPlayerEntity>> = dao.observeAll()
+    val historyFlow: Flow<List<MatchHistoryEntity>> = historyDao.observeRecent()
 
     suspend fun ensureDefaultPlayersSeeded() {
         val alreadySeeded = prefs.getBoolean("default_players_seeded_v1", false)
@@ -38,5 +40,13 @@ class PlayerLibraryRepository(private val context: Context) {
 
     suspend fun deletePlayer(id: Long) {
         dao.deleteById(id)
+    }
+
+    suspend fun recordMatch(entry: MatchHistoryEntity) {
+        historyDao.insert(entry)
+    }
+
+    suspend fun clearHistory() {
+        historyDao.clearAll()
     }
 }

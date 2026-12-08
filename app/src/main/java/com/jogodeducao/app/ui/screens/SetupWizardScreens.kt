@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -108,7 +109,7 @@ fun SetupWizardHost(
     val state by viewModel.uiState.collectAsState()
     BackHandler(enabled = state.step != SetupStep.HOME) {
         when (state.step) {
-            SetupStep.LIBRARY, SetupStep.THEME -> viewModel.goToStep(SetupStep.HOME)
+            SetupStep.LIBRARY, SetupStep.SCOREBOARD, SetupStep.THEME -> viewModel.goToStep(SetupStep.HOME)
             SetupStep.PLAYERS -> viewModel.goToStep(SetupStep.THEME)
             SetupStep.ROLES -> viewModel.goToStep(SetupStep.PLAYERS)
             SetupStep.SETTINGS -> viewModel.goToStep(SetupStep.ROLES)
@@ -119,8 +120,15 @@ fun SetupWizardHost(
     when (state.step) {
         SetupStep.HOME -> HomeScreen(
             libraryCount = state.libraryPlayers.size,
+            matchCount = state.matchHistory.size,
             onNewGameClick = { viewModel.goToStep(SetupStep.THEME) },
-            onLibraryClick = { viewModel.goToStep(SetupStep.LIBRARY) }
+            onLibraryClick = { viewModel.goToStep(SetupStep.LIBRARY) },
+            onScoreboardClick = { viewModel.goToStep(SetupStep.SCOREBOARD) }
+        )
+        SetupStep.SCOREBOARD -> ScoreboardScreen(
+            history = state.matchHistory,
+            onClearHistory = viewModel::clearMatchHistory,
+            onBackClick = { viewModel.goToStep(SetupStep.HOME) }
         )
         SetupStep.THEME -> ThemeSelectionScreen(
             onSelectDraculaAndNext = { viewModel.goToStep(SetupStep.PLAYERS) },
@@ -357,8 +365,10 @@ fun ThemeSelectionScreen(
 @Composable
 fun HomeScreen(
     libraryCount: Int,
+    matchCount: Int,
     onNewGameClick: () -> Unit,
-    onLibraryClick: () -> Unit
+    onLibraryClick: () -> Unit,
+    onScoreboardClick: () -> Unit
 ) {
     var showHowToPlay by remember { mutableStateOf(false) }
     val bgBrush = Brush.verticalGradient(
@@ -434,6 +444,27 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "BIBLIOTECA DE JOGADORES ($libraryCount)",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onScoreboardClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = ClipIndigoTop.copy(alpha = 0.55f),
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(Icons.Rounded.Star, contentDescription = null, tint = GoldAccent)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (matchCount > 0) "PLACAR DO GRUPO ($matchCount)" else "PLACAR DO GRUPO",
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
@@ -1304,5 +1335,227 @@ private fun SettingToggleRow(
         Text(text = label, style = MaterialTheme.typography.bodyMedium, color = CardTextDark, modifier = Modifier.weight(1f))
         Spacer(modifier = Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScoreboardScreen(
+    history: List<com.jogodeducao.app.data.local.MatchHistoryEntity>,
+    onClearHistory: () -> Unit,
+    onBackClick: () -> Unit
+) {
+    var showClearConfirm by remember { mutableStateOf(false) }
+    val factionCounts = remember(history) {
+        history.groupingBy { it.winnerFaction }.eachCount()
+    }
+    val playerWinRanking = remember(history) {
+        history.flatMap { entry ->
+            entry.winnerNamesCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
+    }
+    val dateFormatter = remember {
+        java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MidnightTopBar),
+                title = { Text("Placar do Grupo", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Voltar")
+                    }
+                },
+                actions = {
+                    if (history.isNotEmpty()) {
+                        IconButton(onClick = { showClearConfirm = true }) {
+                            Icon(Icons.Rounded.Delete, contentDescription = "Limpar histórico", tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        if (history.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(28.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Rounded.Star, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(48.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "Nenhuma partida registrada ainda",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Ao terminar uma partida, o vencedor e os participantes entram automaticamente aqui no placar local.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextMuted,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item {
+                    Text("VITÓRIAS POR FACÇÃO", style = MaterialTheme.typography.labelLarge, color = GoldAccent, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("Vila", "Vampiros", "Assassinos", "Especiais").forEach { factionName ->
+                            val count = factionCounts[factionName] ?: 0
+                            Card(
+                                modifier = Modifier.weight(1f),
+                                colors = CardDefaults.cardColors(containerColor = ClipIndigoTop),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 10.dp, horizontal = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = "$count",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = GoldAccent,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Text(
+                                        text = factionName,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (playerWinRanking.isNotEmpty()) {
+                    item {
+                        Text("RANKING DE VITÓRIAS", style = MaterialTheme.typography.labelLarge, color = GoldAccent, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = ClipIndigoTop),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f))
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                playerWinRanking.take(10).forEachIndexed { idx, (name, wins) ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "${idx + 1}. $name",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = if (idx == 0) GoldAccent else Color.White,
+                                            fontWeight = if (idx == 0) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = if (wins == 1) "1 vitória" else "$wins vitórias",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = GoldAccent,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    Text("ÚLTIMAS PARTIDAS (${history.size})", style = MaterialTheme.typography.labelLarge, color = GoldAccent, fontWeight = FontWeight.Bold)
+                }
+
+                items(history, key = { it.id }) { item ->
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = ClipIndigoLight),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Vitória: ${item.winnerFaction}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = GoldAccent,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${dateFormatter.format(java.util.Date(item.playedAtMillis))} · ${item.rounds}R · ${item.playerCount}J",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextMuted
+                                )
+                            }
+                            if (item.winReason.isNotBlank()) {
+                                Text(
+                                    text = item.winReason,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White
+                                )
+                            }
+                            if (item.winnerNamesCsv.isNotBlank()) {
+                                Text(
+                                    text = "Vencedores: ${item.winnerNamesCsv.split(",").joinToString(", ")}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFCBD5E1)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text("Limpar Placar?", fontWeight = FontWeight.Bold) },
+            text = { Text("Isso apagará o histórico local de partidas. Os jogadores da Biblioteca serão mantidos.") },
+            confirmButton = {
+                Button(onClick = {
+                    showClearConfirm = false
+                    onClearHistory()
+                }) { Text("LIMPAR") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) { Text("Cancelar") }
+            }
+        )
     }
 }

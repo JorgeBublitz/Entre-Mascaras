@@ -76,7 +76,10 @@ class MainActivity : ComponentActivity() {
                         MatchPhase.DAY_RESULT -> if (matchState.lastLynchedPlayer != null) {
                             SoundEffects.playDeathSting(soundEnabled)
                         }
-                        MatchPhase.GAME_OVER -> SoundEffects.playVictoryFanfare(soundEnabled)
+                        MatchPhase.GAME_OVER -> {
+                            SoundEffects.playVictoryFanfare(soundEnabled)
+                            setupViewModel.recordMatchResult(matchState)
+                        }
                         else -> Unit
                     }
                 }
@@ -153,6 +156,7 @@ class MainActivity : ComponentActivity() {
                     )
                     MatchPhase.GAME_OVER -> GameOverScreen(
                         state = matchState,
+                        onPlayAgainClick = { matchViewModel.startMatch(matchState.config) },
                         onDoneClick = matchViewModel::returnToSetup
                     )
                 }

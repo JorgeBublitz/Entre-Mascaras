@@ -3,6 +3,7 @@ package com.jogodeducao.app.ui.screens
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.jogodeducao.app.data.local.MatchHistoryEntity
 import com.jogodeducao.app.data.local.PlayerLibraryRepository
 import com.jogodeducao.app.data.local.SavedPlayerEntity
 import com.jogodeducao.app.game.shared.configuration.MatchConfig
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 enum class SetupStep {
     HOME,
     LIBRARY,
+    SCOREBOARD,
     THEME,
     PLAYERS,
     ROLES,
@@ -25,6 +27,7 @@ enum class SetupStep {
 data class SetupUiState(
     val step: SetupStep = SetupStep.HOME,
     val libraryPlayers: List<SavedPlayerEntity> = emptyList(),
+    val matchHistory: List<MatchHistoryEntity> = emptyList(),
     val config: MatchConfig = MatchConfig(
         enabledRoleIds = DraculaTheme.allRoles.map { it.id }.toSet(),
         manualRoleCounts = mapOf(
@@ -53,6 +56,36 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             repository.playersFlow.collect { saved ->
                 _uiState.update { it.copy(libraryPlayers = saved) }
             }
+        }
+        viewModelScope.launch {
+            repository.historyFlow.collect { history ->
+                _uiState.update { it.copy(matchHistory = history) }
+            }
+        }
+    }
+
+    fun recordMatchResult(state: MatchUiState) {
+        val winner = state.winner ?: return
+        val winnerNames = state.players
+            .filter { it.role.faction == winner }
+            .joinToString(",") { it.name }
+        viewModelScope.launch {
+            repository.recordMatch(
+                MatchHistoryEntity(
+                    playedAtMillis = System.currentTimeMillis(),
+                    winnerFaction = winner.displayName,
+                    winReason = state.winReason,
+                    rounds = state.round,
+                    playerCount = state.players.size,
+                    winnerNamesCsv = winnerNames
+                )
+            )
+        }
+    }
+
+    fun clearMatchHistory() {
+        viewModelScope.launch {
+            repository.clearHistory()
         }
     }
 

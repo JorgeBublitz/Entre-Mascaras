@@ -54,6 +54,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -684,6 +685,7 @@ private fun NightActionScreen(
     var selectedTargetId by remember(player.id, state.round) { mutableStateOf<Int?>(null) }
     var selectedSecondTargetId by remember(player.id, state.round) { mutableStateOf<Int?>(null) }
     var showRuleHelp by remember(player.id, state.round) { mutableStateOf(false) }
+    var showCluesDialog by remember(player.id, state.round) { mutableStateOf(false) }
 
     val canDraculaConvert = role.id == DraculaTheme.dracula.id &&
         state.draculaConversionsLeft > 0 &&
@@ -1124,6 +1126,18 @@ private fun NightActionScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
+                if (player.investigationHistory.isNotEmpty()) {
+                    TextButton(
+                        onClick = { showCluesDialog = true },
+                        modifier = Modifier.align(Alignment.TopStart)
+                    ) {
+                        Text(
+                            text = "PISTAS (${player.investigationHistory.size})",
+                            color = GoldAccent,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 IconButton(
                     onClick = { showRuleHelp = true },
                     modifier = Modifier.align(Alignment.TopEnd)
@@ -1244,6 +1258,38 @@ private fun NightActionScreen(
                 com.jogodeducao.app.ui.components.RoleDetailDialog(
                     role = role,
                     onDismiss = { showRuleHelp = false }
+                )
+            }
+
+            if (showCluesDialog) {
+                AlertDialog(
+                    onDismissRequest = { showCluesDialog = false },
+                    title = { Text("Minhas Pistas", fontWeight = FontWeight.Bold, color = GoldAccent) },
+                    text = {
+                        LazyColumn(
+                            modifier = Modifier.height(240.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(player.investigationHistory) { clue ->
+                                Card(
+                                    colors = CardDefaults.cardColors(containerColor = ClipIndigoTop),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = clue,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(10.dp)
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showCluesDialog = false }) { Text("Fechar") }
+                    }
                 )
             }
 
@@ -1963,30 +2009,61 @@ fun VotingScreen(
 
     if (showSniperDialog && selectedId != null) {
         val targetName = state.players.find { it.id == selectedId }?.name ?: "Alvo"
-        val guessableRoles = DraculaTheme.allRoles.filter {
-            it.id != DraculaTheme.adivinhoSombrio.id &&
-                (it.id in state.config.enabledRoleIds || !state.config.randomRolesMode)
+        var sniperSearch by remember(voter.id, showSniperDialog) { mutableStateOf("") }
+        var sniperFactionFilter by remember(voter.id, showSniperDialog) { mutableStateOf<Faction?>(null) }
+        val guessableRoles = remember(state.config.enabledRoleIds, state.config.randomRolesMode, sniperSearch, sniperFactionFilter) {
+            DraculaTheme.allRoles.filter { r ->
+                r.id != DraculaTheme.adivinhoSombrio.id &&
+                    (r.id in state.config.enabledRoleIds || !state.config.randomRolesMode) &&
+                    (sniperFactionFilter == null || r.faction == sniperFactionFilter) &&
+                    (sniperSearch.isBlank() || r.name.contains(sniperSearch.trim(), ignoreCase = true))
+            }
         }
         AlertDialog(
             onDismissRequest = { showSniperDialog = false },
             title = { Text("Adivinhar classe de $targetName", fontWeight = FontWeight.Bold) },
             text = {
-                LazyColumn(modifier = Modifier.height(300.dp)) {
-                    items(guessableRoles, key = { it.id }) { r ->
-                        TextButton(
-                            onClick = {
-                                val tid = selectedId ?: return@TextButton
-                                showSniperDialog = false
-                                selectedId = null
-                                onSniperGuess(tid, r.id)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = "${r.name} (${r.faction.displayName})",
-                                color = Color.White,
-                                modifier = Modifier.fillMaxWidth()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = sniperSearch,
+                        onValueChange = { sniperSearch = it },
+                        placeholder = { Text("Buscar classe...") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        item {
+                            FilterChip(
+                                selected = sniperFactionFilter == null,
+                                onClick = { sniperFactionFilter = null },
+                                label = { Text("Todas") }
                             )
+                        }
+                        items(Faction.entries) { f ->
+                            FilterChip(
+                                selected = sniperFactionFilter == f,
+                                onClick = { sniperFactionFilter = if (sniperFactionFilter == f) null else f },
+                                label = { Text(f.displayName) }
+                            )
+                        }
+                    }
+                    LazyColumn(modifier = Modifier.height(250.dp)) {
+                        items(guessableRoles, key = { it.id }) { r ->
+                            TextButton(
+                                onClick = {
+                                    val tid = selectedId ?: return@TextButton
+                                    showSniperDialog = false
+                                    selectedId = null
+                                    onSniperGuess(tid, r.id)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "${r.name} (${r.faction.displayName})",
+                                    color = Color.White,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
@@ -2080,6 +2157,7 @@ fun DayResultScreen(
 @Composable
 fun GameOverScreen(
     state: MatchUiState,
+    onPlayAgainClick: () -> Unit,
     onDoneClick: () -> Unit
 ) {
     BackHandler(enabled = true) { }
@@ -2090,15 +2168,30 @@ fun GameOverScreen(
                 color = MidnightBg,
                 modifier = Modifier.navigationBarsPadding()
             ) {
-                Button(
-                    onClick = onDoneClick,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
-                        .height(52.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ClipPink)
-                ) { Text("FEITO", fontWeight = FontWeight.Bold, color = Color.White) }
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onDoneClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    ) { Text("INÍCIO", fontWeight = FontWeight.Bold) }
+                    Button(
+                        onClick = onPlayAgainClick,
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .height(52.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = ClipPink)
+                    ) { Text("JOGAR NOVAMENTE", fontWeight = FontWeight.Bold, color = Color.White) }
+                }
             }
         }
     ) { padding ->
