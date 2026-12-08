@@ -45,7 +45,9 @@ object NightResolver {
 
         mutablePlayers.values.forEach { p ->
             var updated = p.copy(actionBlockedThisNight = false, voteBlockedTomorrow = false)
-            if (p.isAlive && p.isPoisonedPendingDeath) {
+            if (moonOmen == MoonOmen.LUA_PROTETORA && updated.isPoisonedPendingDeath) {
+                updated = updated.copy(isPoisonedPendingDeath = false)
+            } else if (p.isAlive && p.isPoisonedPendingDeath) {
                 pendingKills.putIfAbsent(p.id, "Assassinos (Veneno da Peste)")
                 updated = updated.copy(isPoisonedPendingDeath = false)
             }
@@ -452,7 +454,8 @@ object NightResolver {
             }
         }
 
-        // 8a. Incendiário da Cripta (atear fogo): só queima os encharcados se o Incendiário sobreviver à noite
+        // 8a. Incendiário da Cripta (atear fogo): só queima os encharcados vivos se o Incendiário sobreviver à noite
+        val burnedNames = mutableListOf<String>()
         actions.filterIsInstance<NightAction.ArsonistIgnite>()
             .filter { it.actorId !in blockedActors }
             .forEach { ignite ->
@@ -461,13 +464,22 @@ object NightResolver {
                     mutablePlayers.values.filter { it.isAlive && it.isOiled }.forEach { target ->
                         pendingKills.putIfAbsent(target.id, "Incendiário (Fogo)")
                         mutablePlayers[target.id] = target.copy(isOiled = false)
+                        burnedNames.add(target.name)
                     }
                 }
             }
+        if (burnedNames.isNotEmpty()) {
+            chronicles.add(
+                ChronicleEntry(
+                    ChronicleLevel.FATO_CONFIRMADO,
+                    "🔥 Chamas na madrugada! ${burnedNames.joinToString(", ")} foi/foram incinerado(a)(s) pelo fogo!"
+                )
+            )
+        }
 
-        // Consolida conversão (se não foi revertida)
+        // Consolida conversão (se não foi revertida nem bloqueada por Lua Protetora)
         var convertedPlayer: PlayerState? = null
-        if (pendingConversionTargetId != null) {
+        if (pendingConversionTargetId != null && moonOmen != MoonOmen.LUA_PROTETORA) {
             mutablePlayers[pendingConversionTargetId]?.let { victim ->
                 if (victim.isAlive && !pendingKills.containsKey(victim.id)) {
                     val converted = victim.copy(
@@ -624,7 +636,7 @@ object NightResolver {
             for ((targetId, cause) in pendingKills) {
                 val target = mutablePlayers[targetId] ?: continue
                 if (target.isAlive) {
-                    val deadPlayer = target.copy(isAlive = false)
+                    val deadPlayer = target.copy(isAlive = false, isOiled = false)
                     mutablePlayers[targetId] = deadPlayer
                     killedPlayers.add(deadPlayer)
                     newDeathCauses[targetId] = cause
@@ -695,7 +707,8 @@ object NightResolver {
                     it.id in alreadyDeadIdsBeforeNight &&
                     it.role.id !in DraculaTheme.postMortemRoleIds
             }
-            if (eligibleDead.isNotEmpty() && random.nextFloat() < 0.5f) {
+            val raffleThreshold = if (moonOmen == MoonOmen.SOMBRAS_INQUIETAS) 1.0f else 0.5f
+            if (eligibleDead.isNotEmpty() && random.nextFloat() < raffleThreshold) {
                 val existingPostMortemIds = mutablePlayers.values
                     .map { it.role.id }
                     .filter { it in DraculaTheme.postMortemRoleIds }
@@ -744,12 +757,18 @@ object NightResolver {
             )
         }
 
+        val finalChronicles = if (moonOmen == MoonOmen.LUA_SILENCIOSA) {
+            chronicles.filter { it.level == ChronicleLevel.FATO_CONFIRMADO && !it.message.contains("Chamas") }.toMutableList()
+        } else {
+            chronicles
+        }
+
         return NightResolutionResult(
             updatedPlayers = mutablePlayers.values.sortedBy { it.id },
             killedPlayers = killedPlayers,
             convertedPlayer = convertedPlayer,
             deathCauses = newDeathCauses,
-            chronicles = chronicles,
+            chronicles = finalChronicles,
             immediateWinner = immediateWinner,
             immediateWinReason = immediateWinReason
         )

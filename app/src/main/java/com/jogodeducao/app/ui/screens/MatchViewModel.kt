@@ -189,11 +189,19 @@ class MatchViewModel : ViewModel() {
 
     fun startNightPhase() {
         _uiState.update { state ->
+            val preVictory = VictoryChecker.checkGeneralVictory(state.players)
+            if (preVictory != null) {
+                return@update state.copy(
+                    winner = preVictory.winner,
+                    winReason = preVictory.reason,
+                    phase = MatchPhase.GAME_OVER
+                )
+            }
             val alive = state.players.filter { it.isAlive }
             val anyDead = state.players.any { !it.isAlive }
             val anyRevivableDead = state.players.any { !it.isAlive && it.role.id !in DraculaTheme.nonRevivablePostMortemRoleIds }
             // Na Noite 1 todos passam pelo aparelho para ver sua função;
-            // nas noites seguintes, apenas quem tem ação noturna disponível.
+            // nas noites seguintes, apenas quem tem ação noturna disponível (ou foi bloqueado, para receber o aviso).
             val queue = if (state.round == 1) {
                 alive.map { it.id }
             } else {
@@ -204,7 +212,9 @@ class MatchViewModel : ViewModel() {
                     val soulForgeAllowed = p.role.id != DraculaTheme.forjadorDeAlmas.id || anyDead
                     val mediumAllowed = p.role.id != DraculaTheme.mediumDoCemiterio.id ||
                         (state.round >= 3 && state.round % 2 == 1 && anyRevivableDead)
-                    (!isPostMortemOnly && hasNightPower && hasUses && soulForgeAllowed && mediumAllowed) || p.roleTransitionNotice != null
+                    (!isPostMortemOnly && hasNightPower && hasUses && soulForgeAllowed && mediumAllowed) ||
+                        p.actionBlockedThisNight ||
+                        p.roleTransitionNotice != null
                 }.map { it.id }
                 val deadPostMortemQueue = state.players.filter { p ->
                     !p.isAlive &&
@@ -441,7 +451,7 @@ class MatchViewModel : ViewModel() {
             val updatedPlayers = state.players.map { p ->
                 when (p.id) {
                     shooter.id -> p.copy(remainingUses = nextUses)
-                    target.id -> p.copy(isAlive = false)
+                    target.id -> p.copy(isAlive = false, isOiled = false)
                     else -> p
                 }
             }
@@ -540,7 +550,7 @@ class MatchViewModel : ViewModel() {
                 val voter = playersById[voterId]
                 val weight = when {
                     voter == null -> 0
-                    !voter.isAlive -> 1 // Voto fantasma vale sempre 1 voto
+                    !voter.isAlive -> if (state.currentMoonOmen == MoonOmen.ECOS_DO_ALEM) 2 else 1 // Voto fantasma (2 sob Ecos do Além)
                     voter.voteBlockedTomorrow -> 0
                     voter.role.id == DraculaTheme.burgomestre.id -> 2
                     else -> 1
@@ -646,7 +656,7 @@ class MatchViewModel : ViewModel() {
 
         val eliminatedId = topCandidates.first()
         var updatedPlayers = state.players.map {
-            if (it.id == eliminatedId) it.copy(isAlive = false) else it
+            if (it.id == eliminatedId) it.copy(isAlive = false, isOiled = false) else it
         }
         val lynched = updatedPlayers.first { it.id == eliminatedId }
 

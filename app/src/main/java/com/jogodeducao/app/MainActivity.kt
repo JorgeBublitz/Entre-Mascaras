@@ -139,11 +139,7 @@ class MainActivity : ComponentActivity() {
                         onDoneClick = matchViewModel::proceedFromChronicles
                     )
                     MatchPhase.DISCUSSION -> DiscussionScreen(
-                        initialSeconds = when (matchState.currentMoonOmen) {
-                            MoonOmen.VENTOS_DA_CRIPTA -> matchState.config.discussionSeconds + 60
-                            MoonOmen.PRESSA_DA_MEIA_NOITE -> (matchState.config.discussionSeconds / 2).coerceAtLeast(30)
-                            else -> matchState.config.discussionSeconds
-                        },
+                        initialSeconds = matchState.config.discussionSeconds,
                         players = matchState.players,
                         onEndDiscussionClick = matchViewModel::startVoting,
                         onExitMatchClick = matchViewModel::returnToSetup

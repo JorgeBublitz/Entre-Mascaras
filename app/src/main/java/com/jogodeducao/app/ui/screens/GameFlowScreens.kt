@@ -39,11 +39,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Dangerous
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -78,6 +80,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jogodeducao.app.ui.theme.ClipIndigoDark
 import com.jogodeducao.app.game.shared.models.ActionTiming
 import com.jogodeducao.app.game.shared.models.ChronicleLevel
 import com.jogodeducao.app.game.shared.models.Faction
@@ -639,37 +643,105 @@ fun NightTurnScreen(
             onRevealClick = onRevealClick
         )
     } else if (state.privateActionResult != null) {
-        // Resultado privado imediato (Oráculo / Forjador)
-        Scaffold(containerColor = MidnightBg) { padding ->
-            Column(
+        // Resultado privado imediato (Oráculo / Detetive / Forjador / Vulto)
+        val privateBrush = Brush.verticalGradient(listOf(ClipIndigoTop, MidnightBg, Color(0xFF1B0912)))
+        Scaffold(
+            containerColor = MidnightBg,
+            bottomBar = {
+                Surface(
+                    color = Color.Transparent,
+                    modifier = Modifier.navigationBarsPadding()
+                ) {
+                    Button(
+                        onClick = onConfirmPrivateResult,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 16.dp)
+                            .height(54.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ClipPink,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            text = "FEITO · PASSAR CELULAR",
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.6.sp
+                        )
+                    }
+                }
+            }
+        ) { padding ->
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(privateBrush)
                     .statusBarsPadding()
-                    .navigationBarsPadding()
                     .padding(padding)
-                    .padding(28.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Text("VISÃO PRIVADA", style = MaterialTheme.typography.labelLarge, color = GoldAccent)
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = state.privateActionResult,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(36.dp))
-                Button(
-                    onClick = onConfirmPrivateResult,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MidnightBg)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("FEITO", fontWeight = FontWeight.Bold)
+                    Surface(
+                        color = GoldAccent.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.45f))
+                    ) {
+                        Text(
+                            text = "NOITE ${state.round} · VISÃO PRIVADA",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = GoldAccent,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(22.dp))
+                    com.jogodeducao.app.ui.components.GothicRoleIcon(
+                        roleId = player.role.id,
+                        tint = GoldAccent,
+                        size = 76.dp
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = player.role.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White.copy(alpha = 0.8f),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = ClipIndigoDark),
+                        border = BorderStroke(1.5.dp, GoldAccent.copy(alpha = 0.55f))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = state.privateActionResult,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = "Memorize essa informação antes de passar o aparelho.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF94A3B8),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -696,7 +768,8 @@ private fun NightActionScreen(
 
     val canDraculaConvert = role.id == DraculaTheme.dracula.id &&
         state.draculaConversionsLeft > 0 &&
-        state.currentMoonOmen != MoonOmen.ECLIPSE_DE_SANGUE
+        state.currentMoonOmen != MoonOmen.ECLIPSE_DE_SANGUE &&
+        state.currentMoonOmen != MoonOmen.LUA_PROTETORA
 
     val isMimicRestNight = role.id == DraculaTheme.vultoDasMascaras.id && (state.round % 2 != 0)
     val isCarmillaBlocked = player.actionBlockedThisNight
@@ -1155,14 +1228,19 @@ private fun NightActionScreen(
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 if (player.investigationHistory.isNotEmpty()) {
-                    TextButton(
+                    Surface(
                         onClick = { showCluesDialog = true },
+                        color = ClipIndigoDark.copy(alpha = 0.85f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.55f)),
                         modifier = Modifier.align(Alignment.TopStart)
                     ) {
                         Text(
-                            text = "PISTAS (${player.investigationHistory.size})",
+                            text = "📜 ANOTAÇÕES (${player.investigationHistory.size})",
+                            style = MaterialTheme.typography.labelMedium,
                             color = GoldAccent,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
@@ -1351,31 +1429,6 @@ private fun NightActionScreen(
                 }
             }
 
-            if (player.investigationHistory.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = ClipIndigoTop.copy(alpha = 0.85f)),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Text(
-                            text = "Suas anotações:",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = GoldAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                        player.investigationHistory.takeLast(3).forEach { note ->
-                            Text(
-                                text = "• $note",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
-            }
-
             if (role.id == DraculaTheme.anfitriaoDaCasa.id && doorVisitor != null) {
                 Spacer(modifier = Modifier.height(24.dp))
                 PlayerAvatar(
@@ -1474,27 +1527,83 @@ fun ChroniclesScreen(
             }
 
             if (state.lastNightKilled.isNotEmpty()) {
-                item {
-                    FlowRow(
+                items(state.lastNightKilled, key = { it.id }) { victim ->
+                    val cause = state.deathCauses[victim.id] ?: ""
+                    val isFireDeath = cause.contains("Fogo", ignoreCase = true) || cause.contains("Incendiário", ignoreCase = true)
+                    val isSilentMoon = state.currentMoonOmen == MoonOmen.LUA_SILENCIOSA
+                    val (badgeLabel, badgeColor, badgeIcon) = when {
+                        isSilentMoon -> Triple("ELIMINADO NA NOITE", CrimsonAccent, Icons.Rounded.Dangerous)
+                        isFireDeath -> Triple("🔥 INCINERADO PELO FOGO", Color(0xFFFF6D00), Icons.Rounded.Whatshot)
+                        cause.contains("Sentença da Morte", ignoreCase = true) -> Triple("💀 SENTENÇA DA MORTE", CrimsonAccent, Icons.Rounded.Dangerous)
+                        cause.contains("Vampiro", ignoreCase = true) -> Triple("🩸 ATAQUE VAMPÍRICO", CrimsonAccent, Icons.Rounded.Dangerous)
+                        cause.contains("Assassino", ignoreCase = true) || cause.contains("Carrasco", ignoreCase = true) || cause.contains("Veneno", ignoreCase = true) ->
+                            Triple("⚔️ GOLPE LETAL", Color(0xFFAB47BC), Icons.Rounded.Dangerous)
+                        else -> Triple("⚡ ELIMINADO À NOITE", GoldAccent, Icons.Rounded.Dangerous)
+                    }
+                    Card(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isFireDeath && !isSilentMoon) Color(0xFF2D160C) else ClipIndigoDark
+                        ),
+                        border = BorderStroke(1.5.dp, badgeColor.copy(alpha = 0.65f))
                     ) {
-                        state.lastNightKilled.forEach { victim ->
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                PlayerAvatar(
-                                    name = victim.name,
-                                    index = victim.id,
-                                    photoUri = victim.photoUri,
-                                    isDead = true,
-                                    size = 80.dp
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            PlayerAvatar(
+                                name = victim.name,
+                                index = victim.id,
+                                photoUri = victim.photoUri,
+                                isDead = true,
+                                size = 62.dp,
+                                showNameLabel = false
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = victim.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.ExtraBold
                                 )
                                 if (state.config.revealRoleOnDeath && state.currentMoonOmen != MoonOmen.NEVOA_DENSA) {
                                     Text(
-                                        text = victim.role.name,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = Color(0xFFFF8A80)
+                                        text = "${victim.role.name} (${victim.role.faction.displayName})",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color(0xFFFF8A80),
+                                        fontWeight = FontWeight.SemiBold
                                     )
+                                }
+                                Surface(
+                                    color = badgeColor.copy(alpha = 0.22f),
+                                    shape = RoundedCornerShape(50),
+                                    border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.6f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = badgeIcon,
+                                            contentDescription = null,
+                                            tint = badgeColor,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(
+                                            text = badgeLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1890,63 +1999,76 @@ fun VotingScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (canSniperShoot) {
+                    if (voter.voteBlockedTomorrow) {
                         Button(
-                            enabled = selectedId != null,
-                            onClick = { showSniperDialog = true },
+                            onClick = { onCastVote(null) },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = CrimsonAccent,
-                                disabledContainerColor = CrimsonAccent.copy(alpha = 0.35f),
-                                contentColor = Color.White
-                            )
+                                .height(54.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = ClipPink)
                         ) {
-                            Text(
-                                text = if (selectedId == null) {
-                                    "SELECIONE UM ALVO PARA DISPARAR (${voter.remainingUses} REST.)"
-                                } else {
-                                    "DISPARO DA SOMBRA (${voter.remainingUses} REST.)"
-                                },
-                                fontWeight = FontWeight.Bold
-                            )
+                            Text("OK · PASSAR O APARELHO", fontWeight = FontWeight.Bold, color = Color.White)
                         }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        val effectiveAllowSkip = !voter.isAlive || (state.config.allowSkipVote && state.currentMoonOmen != MoonOmen.JUIZO_DA_VILA)
-                        if (effectiveAllowSkip) {
+                    } else {
+                        if (canSniperShoot) {
                             Button(
-                                onClick = { onCastVote(null) },
+                                enabled = selectedId != null,
+                                onClick = { showSniperDialog = true },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(8.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = CrimsonAccent,
+                                    disabledContainerColor = CrimsonAccent.copy(alpha = 0.35f),
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(
+                                    text = if (selectedId == null) {
+                                        "SELECIONE UM ALVO PARA DISPARAR (${voter.remainingUses} REST.)"
+                                    } else {
+                                        "DISPARO DA SOMBRA (${voter.remainingUses} REST.)"
+                                    },
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            val effectiveAllowSkip = !voter.isAlive || (state.config.allowSkipVote && state.currentMoonOmen != MoonOmen.JUIZO_DA_VILA)
+                            if (effectiveAllowSkip) {
+                                Button(
+                                    onClick = { onCastVote(null) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(52.dp),
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = ClipIndigoTop)
+                                ) { Text(if (!voter.isAlive) "GUARDAR VOTO" else "PULAR VOTO", color = Color.White, fontWeight = FontWeight.Bold) }
+                            }
+                            Button(
+                                enabled = selectedId != null,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    SoundEffects.playVoteGavel(state.config.soundEnabled)
+                                    onCastVote(selectedId)
+                                },
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(52.dp),
                                 shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = ClipIndigoTop)
-                            ) { Text(if (!voter.isAlive) "GUARDAR VOTO" else "PULAR VOTO", color = Color.White, fontWeight = FontWeight.Bold) }
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF1A237E),
+                                    disabledContainerColor = Color(0xFF1A237E).copy(alpha = 0.4f),
+                                    contentColor = Color.White,
+                                    disabledContentColor = Color.White.copy(alpha = 0.6f)
+                                )
+                            ) { Text(if (!voter.isAlive) "USAR VOTO FANTASMA" else "VOTAR", fontWeight = FontWeight.Bold) }
                         }
-                        Button(
-                            enabled = selectedId != null,
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                SoundEffects.playVoteGavel(state.config.soundEnabled)
-                                onCastVote(selectedId)
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(52.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF1A237E),
-                                disabledContainerColor = Color(0xFF1A237E).copy(alpha = 0.4f),
-                                contentColor = Color.White,
-                                disabledContentColor = Color.White.copy(alpha = 0.6f)
-                            )
-                        ) { Text(if (!voter.isAlive) "USAR VOTO FANTASMA" else "VOTAR", fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -1995,14 +2117,34 @@ fun VotingScreen(
                     )
                 }
             } else if (voter.voteBlockedTomorrow) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Você foi hipnotizado(a) por Carmilla: seu voto será anulado nesta rodada.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GoldAccent,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = ClipIndigoDark),
+                    border = BorderStroke(1.5.dp, CrimsonAccent.copy(alpha = 0.7f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "DIREITO DE VOTO ANULADO",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = CrimsonAccent,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = "Você foi hipnotizado(a) por Carmilla e perdeu o direito de votar nesta rodada.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
             } else if (voter.role.id == DraculaTheme.burgomestre.id) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -2012,26 +2154,30 @@ fun VotingScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                val effectiveHideVotes = (state.config.hideVoteCounts || state.currentMoonOmen == MoonOmen.LUA_OCULTA) &&
-                    state.currentMoonOmen != MoonOmen.LUA_DA_VERDADE
-                items(candidates, key = { it.id }) { candidate ->
-                    val count = if (!effectiveHideVotes) voteCounts[candidate.id] ?: 0 else 0
-                    PlayerAvatar(
-                        name = candidate.name,
-                        index = candidate.id,
-                        photoUri = candidate.photoUri,
-                        selected = selectedId == candidate.id,
-                        badgeCount = count,
-                        onClick = { selectedId = candidate.id }
-                    )
+            if (!voter.voteBlockedTomorrow) {
+                Spacer(modifier = Modifier.height(16.dp))
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val effectiveHideVotes = (state.config.hideVoteCounts || state.currentMoonOmen == MoonOmen.LUA_OCULTA) &&
+                        state.currentMoonOmen != MoonOmen.LUA_DA_VERDADE
+                    items(candidates, key = { it.id }) { candidate ->
+                        val count = if (!effectiveHideVotes) voteCounts[candidate.id] ?: 0 else 0
+                        PlayerAvatar(
+                            name = candidate.name,
+                            index = candidate.id,
+                            photoUri = candidate.photoUri,
+                            selected = selectedId == candidate.id,
+                            badgeCount = count,
+                            onClick = { selectedId = candidate.id }
+                        )
+                    }
                 }
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
             }
         }
     }
