@@ -8,6 +8,7 @@ import com.jogodeducao.app.game.shared.models.NightAction
 import com.jogodeducao.app.game.shared.models.NightResolutionResult
 import com.jogodeducao.app.game.shared.models.PlayerState
 import com.jogodeducao.app.game.themes.dracula.DraculaTheme
+import kotlin.random.Random
 
 /**
  * Motor determinístico da fase noturna.
@@ -22,7 +23,8 @@ object NightResolver {
         actions: List<NightAction>,
         existingDeathCauses: Map<Int, String> = emptyMap(),
         preventDeathsThisNight: Boolean = false,
-        moonOmen: MoonOmen = MoonOmen.LUA_SERENA
+        moonOmen: MoonOmen = MoonOmen.LUA_SERENA,
+        random: Random = Random.Default
     ): NightResolutionResult {
         val mutablePlayers = players.associateBy { it.id }.toMutableMap()
         val alreadyDeadIdsBeforeNight = players.filter { !it.isAlive }.map { it.id }.toSet()
@@ -632,7 +634,7 @@ object NightResolver {
                     it.id in alreadyDeadIdsBeforeNight &&
                     it.role.id !in DraculaTheme.postMortemRoleIds
             }
-            if (eligibleDead.isNotEmpty()) {
+            if (eligibleDead.isNotEmpty() && random.nextFloat() < 0.5f) {
                 val existingPostMortemIds = mutablePlayers.values
                     .map { it.role.id }
                     .filter { it in DraculaTheme.postMortemRoleIds }
@@ -643,8 +645,8 @@ object NightResolver {
                     if (DraculaTheme.renascido.id !in existingPostMortemIds) add(DraculaTheme.renascido)
                     add(DraculaTheme.morto)
                 }
-                val chosenDead = eligibleDead.random()
-                val chosenRole = availableRoles.random()
+                val chosenDead = eligibleDead.random(random)
+                val chosenRole = availableRoles.random(random)
                 val notice = when (chosenRole.id) {
                     DraculaTheme.morte.id -> "No além, você recebeu a classe pós-morte Morte (Vampiros)! Você acorda à noite 1x para ceifar 1 jogador vivo."
                     DraculaTheme.anjo.id -> "No além, você recebeu a classe pós-morte Anjo (Vila)! Você acorda à noite até 2x para proteger 1 jogador vivo."

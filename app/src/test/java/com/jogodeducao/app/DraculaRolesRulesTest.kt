@@ -112,12 +112,23 @@ class DraculaRolesRulesTest {
         )
         assertEquals(DraculaTheme.campones.id, noReviveResult.updatedPlayers.first().role.id)
 
-        // Com Médium vivo e com usos: morto não revivido recebe classe pós-morte
+        // Com Médium vivo e com usos: quando o sorteio dispara, morto não revivido recebe classe pós-morte
+        val triggerRandom = kotlin.random.Random(1) // nextFloat() == 0.089... < 0.5f
         val raffleResult = NightResolver.resolve(
             players = listOf(medium, deadCampones),
-            actions = emptyList()
+            actions = emptyList(),
+            random = triggerRandom
         )
         assertTrue(raffleResult.updatedPlayers.first { it.id == deadCampones.id }.role.id in DraculaTheme.postMortemRoleIds)
+
+        // Quando o sorteio não dispara naquela noite, ninguém vira classe pós-morte
+        val skipRandom = kotlin.random.Random(0) // nextFloat() == 0.549... >= 0.5f
+        val noRaffleTonightResult = NightResolver.resolve(
+            players = listOf(medium, deadCampones),
+            actions = emptyList(),
+            random = skipRandom
+        )
+        assertEquals(DraculaTheme.campones.id, noRaffleTonightResult.updatedPlayers.first { it.id == deadCampones.id }.role.id)
 
         // Classe Morto não pode ser ressuscitada pelo Médium
         val reviveMortoResult = NightResolver.resolve(

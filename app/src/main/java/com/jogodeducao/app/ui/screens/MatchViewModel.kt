@@ -103,7 +103,10 @@ class MatchViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(MatchUiState())
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
 
-    fun startMatch(config: MatchConfig, random: Random = Random.Default): String? {
+    fun startMatch(
+        config: MatchConfig,
+        random: Random = Random(java.security.SecureRandom().nextLong())
+    ): String? {
         return when (val result = MatchSetupGenerator.generate(config, random = random)) {
             is SetupResult.Invalid -> result.reason
             is SetupResult.Valid -> {

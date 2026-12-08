@@ -173,8 +173,9 @@ object MatchSetupGenerator {
             chosenRoles.add(filler)
         }
 
-        val shuffledRoles = chosenRoles.shuffled(random)
-        val assignments = cleanedNames.zip(shuffledRoles).toMap()
+        val shuffledRoles = chosenRoles.shuffled(random).shuffled(random)
+        val shuffledNames = cleanedNames.shuffled(random)
+        val assignments = shuffledNames.zip(shuffledRoles).toMap()
         val counts = shuffledRoles.groupingBy { it }.eachCount()
 
         return SetupResult.Valid(assignments = assignments, roleCounts = counts)
