@@ -193,14 +193,21 @@ class MatchViewModel : ViewModel() {
             val queue = if (state.round == 1) {
                 alive.map { it.id }
             } else {
-                alive.filter { p ->
+                val aliveQueue = alive.filter { p ->
+                    val isPostMortemOnly = p.role.id == DraculaTheme.morte.id || p.role.id == DraculaTheme.anjo.id
                     val hasNightPower = p.role.timing != ActionTiming.PASSIVO
                     val hasUses = p.remainingUses == null || p.remainingUses > 0
                     val soulForgeAllowed = p.role.id != DraculaTheme.forjadorDeAlmas.id || anyDead
                     val mediumAllowed = p.role.id != DraculaTheme.mediumDoCemiterio.id ||
                         (state.round >= 3 && state.round % 2 == 1 && anyDead)
-                    (hasNightPower && hasUses && soulForgeAllowed && mediumAllowed) || p.roleTransitionNotice != null
+                    (!isPostMortemOnly && hasNightPower && hasUses && soulForgeAllowed && mediumAllowed) || p.roleTransitionNotice != null
                 }.map { it.id }
+                val deadPostMortemQueue = state.players.filter { p ->
+                    !p.isAlive &&
+                        (p.role.id == DraculaTheme.morte.id || p.role.id == DraculaTheme.anjo.id) &&
+                        (p.remainingUses ?: 0) > 0
+                }.map { it.id }
+                aliveQueue + deadPostMortemQueue
             }
 
             if (queue.isEmpty()) {
@@ -695,6 +702,8 @@ class MatchViewModel : ViewModel() {
         is NightAction.DetectiveInspect -> act.actorId
         is NightAction.BodyguardProtect -> act.actorId
         is NightAction.ShadowGuesserAttack -> act.actorId
+        is NightAction.DeathPostMortemKill -> act.actorId
+        is NightAction.AngelPostMortemProtect -> act.actorId
         is NightAction.None -> -1
     }
 }

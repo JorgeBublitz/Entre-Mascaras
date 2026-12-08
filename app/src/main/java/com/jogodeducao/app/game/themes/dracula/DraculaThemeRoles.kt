@@ -432,11 +432,51 @@ object DraculaTheme : ThemeContract {
         ruleNotes = "Não age à noite. Ao morrer de madrugada, o alarme da sua morte pode ecoar no amanhecer imediato ou atrasar 1–2 rodadas, pegando os assassinos de surpresa."
     )
 
+    val morte = RoleDefinition(
+        id = "morte",
+        name = "Morte",
+        faction = Faction.VAMPIROS,
+        maxPerMatch = 1,
+        timing = ActionTiming.NOTURNO_LIMITADO,
+        maxUses = 1,
+        nightPriority = 50,
+        canTargetSelf = false,
+        canRepeatTargetConsecutively = true,
+        summary = "Pós-morte (Vampiros): enquanto viva, ajuda o clã na discussão. Se morrer, acorda 1 única vez à noite para ceifar 1 jogador vivo!",
+        ruleNotes = "Seu poder desperta apenas após a sua morte (de dia ou de noite). Na noite seguinte ao seu fim, você escolhe 1 jogador vivo para levar junto com você."
+    )
+
+    val anjo = RoleDefinition(
+        id = "anjo",
+        name = "Anjo",
+        faction = Faction.VILA,
+        maxPerMatch = 1,
+        timing = ActionTiming.NOTURNO_LIMITADO,
+        maxUses = 2,
+        nightPriority = 11,
+        canTargetSelf = false,
+        canRepeatTargetConsecutively = true,
+        summary = "Pós-morte (Vila): se você morrer, desperta como Anjo e ganha 2 bênçãos noturnas para proteger 1 jogador vivo por noite!",
+        ruleNotes = "Não age enquanto vivo. Depois de morrer, você continua acordando à noite por até 2 vezes para blindar um aliado contra ataques letais."
+    )
+
+    val renascido = RoleDefinition(
+        id = "renascido",
+        name = "Renascido",
+        faction = Faction.ESPECIAIS,
+        maxPerMatch = 1,
+        timing = ActionTiming.PASSIVO,
+        nightPriority = 99,
+        summary = "Você joga sozinho: se morrer e for trazido de volta à vida pelo Médium do Cemitério, você vence a partida na hora!",
+        ruleNotes = "Tente convencer a vila ou os vilões a te eliminar e faça o Médium do Cemitério acreditar que vale a pena te ressuscitar a partir da 3ª noite."
+    )
+
     val allRoles: List<RoleDefinition> = listOf(
         dracula,
         criaDeSangue,
         condessaCarmilla,
         gargulaDePedra,
+        morte,
         ceifador,
         licantropo,
         alquimistaDaPeste,
@@ -446,6 +486,7 @@ object DraculaTheme : ThemeContract {
         alquimista,
         ilusionista,
         escudeiroLeal,
+        anjo,
         cacadorDeReliquias,
         cacadorDeVampiros,
         bruxaDoGrimorio,
@@ -464,6 +505,7 @@ object DraculaTheme : ThemeContract {
         arautoDaLoucura,
         incendiarioDaCripta,
         cacadorDeRecompensas,
-        ladraoDeTumulos
+        ladraoDeTumulos,
+        renascido
     )
 }

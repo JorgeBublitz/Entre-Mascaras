@@ -470,6 +470,10 @@ object NightResolver {
                             "Milagre da madrugada! ${deadTarget.name} foi ressuscitado(a) pelo Médium do Cemitério."
                         )
                     )
+                    if (deadTarget.role.id == DraculaTheme.renascido.id) {
+                        immediateWinner = Faction.ESPECIAIS
+                        immediateWinReason = "${deadTarget.name} (Renascido) voltou dos mortos e venceu a partida!"
+                    }
                 }
             }
 
@@ -490,6 +494,44 @@ object NightResolver {
         for (mark in avengerMarks) {
             mutablePlayers[mark.actorId]?.let { avenger ->
                 mutablePlayers[avenger.id] = avenger.copy(avengerTargetId = mark.targetId)
+            }
+        }
+
+        // 9b. Anjo (pós-morte) — protege 1 jogador vivo contra ataques noturnos
+        val angelProtectedIds = mutableSetOf<Int>()
+        actions.filterIsInstance<NightAction.AngelPostMortemProtect>().forEach { act ->
+            val actor = mutablePlayers[act.actorId]
+            val target = mutablePlayers[act.targetId]
+            if (actor != null && !actor.isAlive && (actor.remainingUses ?: 0) > 0 && target != null && target.isAlive) {
+                mutablePlayers[actor.id] = actor.copy(
+                    remainingUses = (actor.remainingUses ?: 1) - 1,
+                    lastTargetId = target.id
+                )
+                angelProtectedIds.add(target.id)
+            }
+        }
+
+        // 9c. Morte (pós-morte) — 1x por partida, ceifa 1 jogador vivo após sua morte
+        actions.filterIsInstance<NightAction.DeathPostMortemKill>().forEach { act ->
+            val actor = mutablePlayers[act.actorId]
+            val target = mutablePlayers[act.targetId]
+            if (actor != null && !actor.isAlive && (actor.remainingUses ?: 0) > 0 && target != null && target.isAlive) {
+                mutablePlayers[actor.id] = actor.copy(remainingUses = (actor.remainingUses ?: 1) - 1)
+                if (target.id !in angelProtectedIds) {
+                    pendingKills.putIfAbsent(target.id, "Vampiros (Toque da Morte)")
+                }
+            }
+        }
+
+        // Proteção do Anjo bloqueia eliminações noturnas
+        for (protectedId in angelProtectedIds) {
+            if (pendingKills.remove(protectedId) != null) {
+                chronicles.add(
+                    ChronicleEntry(
+                        ChronicleLevel.EVIDENCIA_PARCIAL,
+                        "Asas invisíveis de um Anjo guardião protegeram alguém na escuridão."
+                    )
+                )
             }
         }
 

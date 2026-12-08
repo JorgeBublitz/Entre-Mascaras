@@ -64,6 +64,7 @@ private fun roleDrawableRes(roleId: String): Int = when (roleId) {
     DraculaTheme.criaDeSangue.id -> R.drawable.ic_role_cria_sangue
     DraculaTheme.condessaCarmilla.id -> R.drawable.ic_role_carmilla
     DraculaTheme.gargulaDePedra.id -> R.drawable.ic_role_gargula_pedra
+    DraculaTheme.morte.id -> R.drawable.ic_role_morte
     DraculaTheme.ceifador.id -> R.drawable.ic_role_ceifador
     DraculaTheme.licantropo.id -> R.drawable.ic_role_licantropo
     DraculaTheme.alquimistaDaPeste.id -> R.drawable.ic_role_alquimista_peste
@@ -73,6 +74,7 @@ private fun roleDrawableRes(roleId: String): Int = when (roleId) {
     DraculaTheme.alquimista.id -> R.drawable.ic_role_alquimista
     DraculaTheme.ilusionista.id -> R.drawable.ic_role_ilusionista
     DraculaTheme.escudeiroLeal.id -> R.drawable.ic_role_escudeiro_leal
+    DraculaTheme.anjo.id -> R.drawable.ic_role_anjo
     DraculaTheme.cacadorDeReliquias.id -> R.drawable.ic_role_cacador_reliquias
     DraculaTheme.cacadorDeVampiros.id -> R.drawable.ic_role_cacador_vampiros
     DraculaTheme.bruxaDoGrimorio.id -> R.drawable.ic_role_bruxa_grimorio
@@ -91,5 +93,6 @@ private fun roleDrawableRes(roleId: String): Int = when (roleId) {
     DraculaTheme.cacadorDeRecompensas.id -> R.drawable.ic_role_cacador_recompensas
     DraculaTheme.ladraoDeTumulos.id -> R.drawable.ic_role_ladrao_tumulos
     DraculaTheme.arautoDaLoucura.id -> R.drawable.ic_role_arauto_loucura
+    DraculaTheme.renascido.id -> R.drawable.ic_role_renascido
     else -> R.drawable.ic_role_campones
 }

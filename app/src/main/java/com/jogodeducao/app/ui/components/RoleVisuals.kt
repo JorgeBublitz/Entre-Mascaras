@@ -100,6 +100,9 @@ object RoleVisuals {
         DraculaTheme.adivinhoSombrio.id -> Icons.Rounded.Dangerous
         DraculaTheme.escudeiroLeal.id -> Icons.Rounded.Shield
         DraculaTheme.martirDoSino.id -> Icons.Rounded.NotificationsActive
+        DraculaTheme.morte.id -> Icons.Rounded.Dangerous
+        DraculaTheme.anjo.id -> Icons.Rounded.Shield
+        DraculaTheme.renascido.id -> Icons.Rounded.AutoAwesome
         else -> Icons.Rounded.Group
     }
 
@@ -131,6 +134,9 @@ object RoleVisuals {
         DraculaTheme.detetiveDaCripta.id -> "Escolha 2 jogadores vivos para comparar se pertencem ao mesmo time:"
         DraculaTheme.adivinhoSombrio.id -> "Seu poder acontece durante a votação! Volte a dormir."
         DraculaTheme.escudeiroLeal.id -> "Escolha 1 jogador para escoltar (se ele for atacado hoje, você morre no lugar):"
+        DraculaTheme.morte.id -> "Você caiu, mas a Morte cobra seu tributo (1x): escolha 1 jogador vivo para ceifar nesta noite:"
+        DraculaTheme.anjo.id -> "Do além, proteja 1 jogador vivo contra todos os ataques desta noite:"
+        DraculaTheme.renascido.id -> "Se você morrer e for ressuscitado pelo Médium do Cemitério, você vence imediatamente!"
         else -> "Não há ação nesta noite. Volte a dormir."
     }
 

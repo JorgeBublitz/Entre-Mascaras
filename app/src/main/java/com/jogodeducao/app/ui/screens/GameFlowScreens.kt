@@ -704,6 +704,7 @@ private fun NightActionScreen(
     val isMediumUnavailable = role.id == DraculaTheme.mediumDoCemiterio.id &&
         (state.round < 3 || state.round % 2 != 1 || state.players.none { !it.isAlive })
     val isRobberDone = role.id == DraculaTheme.ladraoDeTumulos.id && (state.round > 1 || (player.remainingUses ?: 0) <= 0)
+    val isPostMortemAlive = (role.id == DraculaTheme.morte.id || role.id == DraculaTheme.anjo.id) && player.isAlive
     val oiledCount = state.players.count { it.isAlive && it.isOiled }
     val doorVisitor = remember(player.id, state.round) {
         if (role.id == DraculaTheme.anfitriaoDaCasa.id) {
@@ -742,6 +743,7 @@ private fun NightActionScreen(
         isExecutionerRestNight ||
         isMediumUnavailable ||
         isRobberDone ||
+        isPostMortemAlive ||
         (role.id == DraculaTheme.forjadorDeAlmas.id && targets.isEmpty()) ||
         (role.id == DraculaTheme.gargulaDePedra.id && targets.isEmpty()) ||
         (role.id == DraculaTheme.incendiarioDaCripta.id && targets.isEmpty() && oiledCount == 0) ||
@@ -1040,6 +1042,8 @@ private fun NightActionScreen(
                             role.id == DraculaTheme.alquimistaDaPeste.id -> "ENVENENAR"
                             role.id == DraculaTheme.sacerdoteDaCapela.id -> "ABENÇOAR"
                             role.id == DraculaTheme.escudeiroLeal.id -> "ESCOLTAR"
+                            role.id == DraculaTheme.morte.id -> "CEIFAR (PÓS-MORTE)"
+                            role.id == DraculaTheme.anjo.id -> "PROTEGER (PÓS-MORTE)"
                             else -> "CONFIRMAR"
                         }
                         Button(
@@ -1068,6 +1072,8 @@ private fun NightActionScreen(
                                     DraculaTheme.cacadorDeVampiros.id -> onSubmitAction(NightAction.VampireHunterStake(player.id, tid), null)
                                     DraculaTheme.sacerdoteDaCapela.id -> onSubmitAction(NightAction.PriestHolyWater(player.id, tid), null)
                                     DraculaTheme.guardiaoDoRelogio.id -> onSubmitAction(NightAction.ClockRewind(player.id, tid), null)
+                                    DraculaTheme.morte.id -> onSubmitAction(NightAction.DeathPostMortemKill(player.id, tid), null)
+                                    DraculaTheme.anjo.id -> onSubmitAction(NightAction.AngelPostMortemProtect(player.id, tid), null)
                                     DraculaTheme.vingador.id -> onSubmitAction(NightAction.AvengerMark(player.id, tid), null)
                                     DraculaTheme.ladraoDeTumulos.id -> onSubmitAction(NightAction.GraveRobberMark(player.id, tid), null)
                                     DraculaTheme.criaDeSangue.id -> onSubmitAction(NightAction.VampireVote(player.id, tid, false), null)
@@ -1250,6 +1256,7 @@ private fun NightActionScreen(
                             isMediumUnavailable -> "O Médium só pode consultar um morto após 2 noites passadas (em noites ímpares a partir da 3ª)."
                             isRobberDone -> "Você já escolheu seu alvo na 1ª noite. Aguarde a morte dele para herdar a classe."
                             isMimicRestNight -> "Você mantém o disfarce nesta noite. Na próxima noite (${state.round + 1}ª) poderá investigar alguém."
+                            isPostMortemAlive -> "Seu poder só desperta após a sua morte! Volte a dormir."
                             isPassiveOrUnavailable -> "Não há ação nesta noite. Volte a dormir."
                             else -> RoleVisuals.actionPrompt(role.id)
                         },

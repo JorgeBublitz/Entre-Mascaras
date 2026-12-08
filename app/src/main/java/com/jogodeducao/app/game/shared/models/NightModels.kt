@@ -31,6 +31,8 @@ sealed class NightAction {
     data class DetectiveInspect(val actorId: Int, val target1Id: Int, val target2Id: Int) : NightAction()
     data class BodyguardProtect(val actorId: Int, val targetId: Int) : NightAction()
     data class ShadowGuesserAttack(val actorId: Int, val targetId: Int, val guessedRoleId: String) : NightAction()
+    data class DeathPostMortemKill(val actorId: Int, val targetId: Int) : NightAction()
+    data class AngelPostMortemProtect(val actorId: Int, val targetId: Int) : NightAction()
 }
 
 /**

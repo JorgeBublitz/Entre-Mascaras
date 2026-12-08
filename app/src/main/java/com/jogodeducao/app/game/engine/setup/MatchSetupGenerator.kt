@@ -143,8 +143,13 @@ object MatchSetupGenerator {
             }
 
         // 4. Adiciona papéis ativos da Vila (exceto Camponês), limitando excesso de defesas puras
+        val hasRenascido = chosenRoles.any { it.id == DraculaTheme.renascido.id }
+        val mediumRole = enabledRoles.find { it.id == DraculaTheme.mediumDoCemiterio.id }
+        if (hasRenascido && mediumRole != null && chosenRoles.size < playerCount && chosenRoles.none { it.id == mediumRole.id }) {
+            chosenRoles.add(mediumRole)
+        }
         val villageSpecials = enabledRoles
-            .filter { it.faction == Faction.VILA && it.id != DraculaTheme.campones.id }
+            .filter { it.faction == Faction.VILA && it.id != DraculaTheme.campones.id && it !in chosenRoles }
             .shuffled(random)
 
         val pureDefenseIds = setOf(
