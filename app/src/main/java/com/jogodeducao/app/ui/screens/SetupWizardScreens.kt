@@ -438,7 +438,7 @@ fun HomeScreen(
                 )
                 Image(
                     painter = painterResource(id = R.drawable.home_circle_emblem),
-                    contentDescription = "Emblema Círculo das Sombras",
+                    contentDescription = "Emblema Entre Máscaras",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(136.dp)
@@ -448,7 +448,7 @@ fun HomeScreen(
             }
             Spacer(modifier = Modifier.height(14.dp))
             Text(
-                text = "Círculo das Sombras",
+                text = "Entre Máscaras",
                 style = MaterialTheme.typography.headlineMedium,
                 color = GoldAccent,
                 fontWeight = FontWeight.ExtraBold,

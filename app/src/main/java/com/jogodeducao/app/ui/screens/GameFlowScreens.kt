@@ -478,6 +478,7 @@ fun RoleRevealScreen(
                 .background(revealBrush)
                 .statusBarsPadding()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -609,6 +610,54 @@ fun RoleRevealScreen(
                                 color = Color.White.copy(alpha = 0.85f),
                                 textAlign = TextAlign.Center
                             )
+                        }
+                    }
+                }
+            }
+
+            if (role.id == DraculaTheme.dracula.id && state.draculaBluffs.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.35f)),
+                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.5f)),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "MÁSCARAS PARA BLEFE (FORA DE JOGO)",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = GoldAccent,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = "Classes da Vila ausentes na partida (cuidado: alguma descrição pode ser falsa!):",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF94A3B8),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        state.draculaBluffs.forEach { bluff ->
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "• ${bluff.roleName}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = bluff.shownSummary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFFCBD5E1)
+                                )
+                            }
                         }
                     }
                 }

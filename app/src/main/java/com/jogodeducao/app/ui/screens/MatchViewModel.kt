@@ -26,6 +26,11 @@ data class PendingMartyrAlarm(
     val message: String
 )
 
+data class DraculaBluff(
+    val roleName: String,
+    val shownSummary: String
+)
+
 data class MatchUiState(
     val phase: MatchPhase = MatchPhase.SETUP,
     val round: Int = 1,
@@ -40,6 +45,7 @@ data class MatchUiState(
     val lastNightKilled: List<PlayerState> = emptyList(),
     val lastChronicles: List<ChronicleEntry> = emptyList(),
     val draculaConversionsLeft: Int = 0,
+    val draculaBluffs: List<DraculaBluff> = emptyList(),
     val currentMoonOmen: MoonOmen = MoonOmen.LUA_SERENA,
     val pendingMartyrAlarms: List<PendingMartyrAlarm> = emptyList(),
     val divaInterruptAtQueueIndex: Int? = null,
@@ -143,13 +149,38 @@ class MatchViewModel : ViewModel() {
                     }
                 }
                 val conversions = random.nextInt(0, 2) // 0 ou 1 conversão aleatória por partida, independente de já haver 2+ vampiros
+                val hasDracula = playerStates.any { it.role.id == DraculaTheme.dracula.id }
+                val bluffs = if (hasDracula) {
+                    val assignedRoleIds = playerStates.map { it.role.id }.toSet()
+                    val allVilaSpecials = DraculaTheme.allRoles.filter {
+                        it.faction == Faction.VILA && it.id != DraculaTheme.campones.id
+                    }
+                    val outOfPlayPool = allVilaSpecials.filter { role ->
+                        role.id !in assignedRoleIds && (!config.randomRolesMode || role.id in config.enabledRoleIds)
+                    }.ifEmpty {
+                        allVilaSpecials.filter { it.id !in assignedRoleIds }
+                    }
+                    outOfPlayPool.shuffled(random).take(3).map { bluffRole ->
+                        val useFakeSummary = random.nextBoolean()
+                        val fakePool = allVilaSpecials.filter { it.id != bluffRole.id }
+                        val shown = if (useFakeSummary && fakePool.isNotEmpty()) {
+                            fakePool.random(random).summary
+                        } else {
+                            bluffRole.summary
+                        }
+                        DraculaBluff(roleName = bluffRole.name, shownSummary = shown)
+                    }
+                } else {
+                    emptyList()
+                }
 
                 _uiState.value = MatchUiState(
                     phase = MatchPhase.MASTER_INTRO,
                     round = 1,
                     config = config,
                     players = playerStates,
-                    draculaConversionsLeft = conversions
+                    draculaConversionsLeft = conversions,
+                    draculaBluffs = bluffs
                 )
                 null
             }
