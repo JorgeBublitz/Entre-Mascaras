@@ -12,6 +12,16 @@
 
 ---
 
+## Case em 5 frases
+
+1. **Problema:** Jogos presenciais de dedução social dependem de um narrador fora da partida, e regras complexas costumam quebrar em interações de borda quando ficam acopladas à tela.
+2. **Solução:** Construí um motor determinístico em Kotlin puro (`NightResolver` + `VictoryChecker` + `MatchSetupGenerator`) com UI reativa em Jetpack Compose e persistência offline via Room para rodar tudo em um único celular (*pass-and-play*).
+3. **Decisão-chave:** Separei a ordem física da roda (passagem do aparelho sem vazar classes) da ordem lógica de resolução noturna (`HostDoorDecision`, bloqueios silenciosos, veneno retardado, fogo e pós-morte), documentada em [docs/decisoes/](./docs/decisoes/).
+4. **Prova real de qualidade:** **6 suítes JUnit** no GitHub Actions validam invariantes, distribuição e **8 simulações completas** cobrindo todas as **36 classes**, além de validação em dispositivo físico.
+5. **Próximo passo natural:** Expandir o catálogo de temas (*Velho Oeste* / *Personalizado*) sobre o mesmo motor sem alterar a camada de regras.
+
+---
+
 ## Visão Geral
 
 **Entre Máscaras** dispensa narrador externo fixo: o próprio aparelho conduz a passagem de turnos na roda com telas cegas (*Pass-the-Phone*), revelação segura de identidades, ações noturnas por prioridade, **Crônicas da Noite**, debate cronometrado e votação secreta.
@@ -105,7 +115,9 @@ cd Noite-Carmesim
 ./gradlew assembleDebug
 ```
 
-Consulte também o documento de design em [docs/GDD_MVP.md](./docs/GDD_MVP.md).
+Consulte também o documento de design em [docs/GDD_MVP.md](./docs/GDD_MVP.md) e os registros de decisão arquitetural:
+- [ADR 0001 — Motor determinístico desacoplado da UI](./docs/decisoes/0001-motor-deterministico-offline.md)
+- [ADR 0002 — Preservar ordem da roda no Morador da Casa sem vazar identidade](./docs/decisoes/0002-morador-sem-vazar-ordem.md)
 
 ---
 
