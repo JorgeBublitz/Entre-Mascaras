@@ -4,7 +4,7 @@
 
 > **Jogo presencial (*pass-and-play*) de dedução social em um único celular, desenvolvido em Kotlin nativo + Jetpack Compose + Room, com motor determinístico de regras e múltiplos universos temáticos (estreando com *Noite Carmesim: Drácula*).**
 
-[![CI](https://github.com/JorgeBublitz/Noite-Carmesim/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeBublitz/Noite-Carmesim/actions/workflows/ci.yml)
+[![CI](https://github.com/JorgeBublitz/Entre-Mascaras/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeBublitz/Entre-Mascaras/actions/workflows/ci.yml)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![Classes](https://img.shields.io/badge/Classes-36%20(32%20%2B%204%20P%C3%B3s--Morte)-E11D48)](./app/src/main/java/com/jogodeducao/app/game/themes/dracula/DraculaThemeRoles.kt)
@@ -106,8 +106,8 @@ O motor de regras e o fluxo completo de partidas são verificados por **6 suíte
 
 ### Comandos
 ```bash
-git clone https://github.com/JorgeBublitz/Noite-Carmesim.git
-cd Noite-Carmesim
+git clone https://github.com/JorgeBublitz/Entre-Mascaras.git
+cd Entre-Mascaras
 
 # Executar todas as 6 suítes de testes unitários
 ./gradlew testDebugUnitTest
