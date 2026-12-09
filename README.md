@@ -1,19 +1,46 @@
-﻿<p align="center"><img src="./assets/banner.svg" alt="Noite Carmesim — Gothic Social Deduction (Android)" width="100%" /></p>
+﻿<p align="center"><img src="./assets/banner.svg" alt="Entre Máscaras — Dedução Social Presencial (Android)" width="100%" /></p>
 
-# Noite Carmesim
+# Entre Máscaras
 
-> **Jogo mobile nativo de dedução social com ambientação gótica (Drácula), motor determinístico de regras e arquitetura MVVM em Kotlin + Jetpack Compose + Room.**
+> **Jogo presencial (*pass-and-play*) de dedução social em um único celular, desenvolvido em Kotlin nativo + Jetpack Compose + Room, com motor determinístico de regras e múltiplos universos temáticos (estreando com *Noite Carmesim: Drácula*).**
 
 [![CI](https://github.com/JorgeBublitz/Noite-Carmesim/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeBublitz/Noite-Carmesim/actions/workflows/ci.yml)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Classes](https://img.shields.io/badge/Classes-36%20(32%20%2B%204%20P%C3%B3s--Morte)-E11D48)](./app/src/main/java/com/jogodeducao/app/game/themes/dracula/DraculaThemeRoles.kt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 ---
 
 ## Visão Geral
 
-**Noite Carmesim** é um jogo presencial (*pass-and-play*) de dedução social desenvolvido em **Kotlin nativo para Android**, inspirado na estética gótica clássica de *Drácula*. A arquitetura separa rigorosamente o **motor determinístico de jogo** (`game/engine/`) da interface **Jetpack Compose** (`ui/`) e da persistência local com **Room** (`data/local/`), garantindo testabilidade unitária de todas as regras de noite, papéis, distribuição e condições de vitória.
+**Entre Máscaras** dispensa narrador externo fixo: o próprio aparelho conduz a passagem de turnos na roda com telas cegas (*Pass-the-Phone*), revelação segura de identidades, ações noturnas por prioridade, **Crônicas da Noite**, debate cronometrado e votação secreta.
+
+A arquitetura separa rigorosamente o **motor determinístico de jogo** (`game/engine/`) da interface **Jetpack Compose** (`ui/`) e da persistência local com **Room** (`data/local/`), permitindo simular partidas completas em testes JUnit sem depender de UI.
+
+---
+
+## Destaques e Mecânicas
+
+| Recurso | Como funciona |
+| :--- | :--- |
+| **4 Facções & 36 Classes** | **32 classes iniciais** + **4 classes pós-morte** (*Morte*, *Anjo*, *Renascido*, *Morto*), com ícones vetoriais próprios (`game-icons` / custom VectorDrawables). |
+| **Máscaras para Blefe (Drácula)** | Na Noite 1, o Drácula recebe de **0 a 3 classes da Vila fora de jogo** para usar como blefe — podendo vir com descrições reais ou trocadas para testar sua atenção (ou *"Sem ajuda"*). |
+| **Sistema Pós-Morte Dinâmico** | Se houver quem possa reviver (*Médium do Cemitério*), mortos não ressuscitados participam de um sorteio noturno (50% de chance) para assumir *Morte*, *Anjo*, *Renascido* ou *Morto*. |
+| **12 Presságios da Lua** | Eventos globais sorteados a partir da 2ª noite que alteram regras da noite ou votação (*Lua Protetora*, *Sombras Inquietas*, *Ecos do Além*, *Tempestade Arcana*, *Eclipse de Sangue*, etc.). |
+| **Voto Fantasma & Eventos de Empate** | Jogadores eliminados guardam 1 voto final para influenciar a urna; empates disparam eventos aleatórios (*Absolvição*, *Roleta das Sombras*, *Julgamento do Silêncio* ou *Desempate do Burgomestre*). |
+| **Adivinho Sombrio na Votação** | Aposta a classe exata de um suspeito durante a urna: se acertar, abate o alvo na hora; se errar, morre exposto. |
+| **Crônicas & Morte Especial por Fogo** | Relatório matinal com níveis de evidência e selo especial **`🔥 INCINERADO PELO FOGO`** para vítimas do *Incendiário da Cripta*. |
+| **Biblioteca & Placar Offline (Room)** | Salva jogadores, fotos, biblioteca reutilizável e histórico de vitórias localmente no aparelho. |
+
+---
+
+## As 4 Facções (Universo *Noite Carmesim: Drácula*)
+
+- **Vampiros:** *Drácula*, *Cria de Sangue*, *Condessa Carmilla*, *Gárgula de Pedra* (+ *Morte* no pós-morte).
+- **Assassinos (vitórias individuais):** *Ceifador da Foice*, *Fera da Lua Rubra*, *Alquimista da Peste*, *Carrasco Sombrio*, *Adivinho Sombrio*.
+- **Vila:** *Sineiro da Catedral*, *Alquimista*, *Ilusionista*, *Escudeiro Leal*, *Caçador de Relíquias*, *Caçador de Vampiros*, *Bruxa do Grimório*, *Guardião do Relógio*, *Forjador de Almas*, *Vulto das Máscaras*, *Detetive da Cripta*, *Vingador*, *Morador da Casa*, *Diva da Ópera*, *Oráculo da Lua*, *Burgomestre*, *Sacerdote da Capela*, *Médium do Cemitério*, *Camponês da Vila* (+ *Anjo* no pós-morte).
+- **Especiais:** *Arauto da Loucura*, *Incendiário da Cripta*, *Caçador de Recompensas*, *Ladrão de Túmulos* (+ *Renascido* e *Morto* no pós-morte).
 
 ---
 
@@ -21,30 +48,31 @@
 
 ```text
 app/src/main/java/com/jogodeducao/app/
-├── data/local/          # Persistência Room (AppDatabase, SavedPlayerEntity/Dao, PlayerLibraryRepository)
+├── data/local/          # Persistência Room (AppDatabase, SavedPlayerEntity/Dao, MatchScoreDao)
 ├── game/
 │   ├── engine/
 │   │   ├── setup/       # MatchSetupGenerator (sorteio balanceado e validação de limites)
-│   │   ├── phases/      # NightResolver (resolução determinística das ações noturnas)
-│   │   └── victory/     # VictoryChecker (condições de vitória: Vila, Antagonistas, Neutro)
-│   ├── shared/          # Modelos imutáveis (PlayerState, RoleDefinition, NightModels, Faction)
-│   └── themes/dracula/  # Catálogo de papéis góticos (Drácula, Servo, Vidente, Alquimista, Feiticeira, Inquisidor, Viajante do Tempo, Bobo)
+│   │   ├── phases/      # NightResolver (resolução determinística por prioridade noturna)
+│   │   └── victory/     # VictoryChecker (condições de vitória por facção e individuais)
+│   ├── shared/          # Modelos imutáveis (PlayerState, RoleDefinition, NightModels, MoonOmen)
+│   └── themes/dracula/  # Catálogo completo das 32 classes iniciais + 4 classes pós-morte
 └── ui/
     ├── screens/         # SetupWizardScreens, GameFlowScreens, SetupViewModel, MatchViewModel
     ├── components/      # GothicRoleIcons, PlayerAvatar, RoleVisuals, SoundEffects
-    └── theme/           # Paleta gótica escura e tipografia
+    └── theme/           # Paleta escura gótica e tipografia
 ```
 
 ---
 
 ## Qualidade & Testes Automatizados (JUnit)
 
-O motor de regras é verificado por **5 suítes de testes unitários** executadas automaticamente no GitHub Actions:
+O motor de regras e o fluxo completo de partidas são verificados por **6 suítes de testes unitários** executadas automaticamente no GitHub Actions:
 
-- `DraculaRolesRulesTest.kt` — Regras individuais de papéis (proteção, investigação, poções, relíquia, reversão).
-- `NightAndVictoryEngineTest.kt` — Resolução determinística da fase noturna e verificação de vitória.
-- `MatchSetupAndRandomizerTest.kt` — Restrições de composição (mínimo 5 jogadores, teto de 3 antagonistas, máx. 1 Drácula).
-- `RoleDistributionFlowTest.kt` — Fluxo completo de distribuição e revelação de cartas.
+- `FullMatchSimulationTest.kt` — **8 simulações de partidas completas** cobrindo **todas as 36 classes** (com verificação tela a tela nos Jogos 1 e 2).
+- `DraculaRolesRulesTest.kt` — Regras individuais, prioridades noturnas, sorteio pós-morte, *Morador da Casa* e condições de vitória.
+- `NightAndVictoryEngineTest.kt` — Resolução determinística da fase noturna, proteções, espelho, venenos, fogo e vitória.
+- `MatchSetupAndRandomizerTest.kt` — Restrições de composição (mínimo 5 jogadores, teto de Vampiros, modo aleatório e manual).
+- `RoleDistributionFlowTest.kt` — Fluxo de distribuição e revelação inicial de cartas.
 - `FoundationSanityTest.kt` — Invariantes estruturais do domínio.
 
 ---
@@ -59,7 +87,7 @@ O motor de regras é verificado por **5 suítes de testes unitários** executada
 git clone https://github.com/JorgeBublitz/Noite-Carmesim.git
 cd Noite-Carmesim
 
-# Executar testes unitários do motor de regras
+# Executar todas as 6 suítes de testes unitários
 ./gradlew testDebugUnitTest
 
 # Compilar APK de debug
@@ -73,4 +101,3 @@ Consulte também o documento de design em [docs/GDD_MVP.md](./docs/GDD_MVP.md).
 ## Licença
 
 Distribuído sob a licença MIT. Veja [LICENSE](./LICENSE) para mais detalhes.
-
