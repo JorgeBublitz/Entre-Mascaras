@@ -1,4 +1,4 @@
-﻿<p align="center"><img src="./assets/banner.svg" alt="Entre Máscaras — Dedução Social Presencial (Android)" width="100%" /></p>
+﻿<p align="center"><img src="./assets/banner_em.svg" alt="Entre Máscaras — Dedução Social Presencial (Android)" width="100%" /></p>
 
 # Entre Máscaras
 
