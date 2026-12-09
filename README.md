@@ -33,10 +33,11 @@ A arquitetura separa rigorosamente o **motor determinístico de jogo** (`game/en
 ## Telas do App
 
 <p align="center">
-  <img src="./assets/screenshots/01_home.png" alt="Tela Inicial — Entre Máscaras" width="22%" />
-  <img src="./assets/screenshots/02_funcoes.png" alt="Catálogo de 32 Classes + 4 Pós-Morte" width="22%" />
-  <img src="./assets/screenshots/03_revelacao.png" alt="Revelação de Função" width="22%" />
-  <img src="./assets/screenshots/04_noite.png" alt="Ação Noturna" width="22%" />
+  <img src="./assets/demo.gif" alt="Demonstração em vídeo — Pass-the-Phone e Revelação de Funções" width="24%" />
+  <img src="./assets/screenshots/01_home.png" alt="Tela Inicial — Entre Máscaras" width="18%" />
+  <img src="./assets/screenshots/02_funcoes.png" alt="Catálogo de 32 Classes + 4 Pós-Morte" width="18%" />
+  <img src="./assets/screenshots/03_revelacao.png" alt="Revelação de Função" width="18%" />
+  <img src="./assets/screenshots/04_noite.png" alt="Ação Noturna" width="18%" />
 </p>
 
 ---
